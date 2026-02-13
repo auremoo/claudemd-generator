@@ -33,5 +33,8 @@ export {
   DEFAULT_MODULES,
   LANGUAGE_FRAMEWORKS,
   INDUSTRIAL_LANGUAGE_FRAMEWORKS,
+  INDUSTRIAL_PROJECT_TYPES,
   LANGUAGE_TEST_FRAMEWORKS,
+  isIndustrialProject,
+  getRecommendedModules,
 } from "./config/defaults.js";

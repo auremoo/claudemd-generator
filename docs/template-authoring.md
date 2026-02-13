@@ -48,22 +48,23 @@ Content here with {{Handlebars}} expressions.
 | 50-59 | Logging, Performance |
 | 60-69 | Accessibility, i18n |
 | 70-79 | Error Handling, Dependencies |
+| 80-89 | Industrial / OT |
 
 ## Template Context
 
 Templates receive a Handlebars context object with all configuration values:
 
 ### Config Axes
-- `domain` — fintech, ecommerce, health, saas, iot, gaming, etc.
-- `projectType` — api, webapp, mobile, cli, library, monorepo, etc.
+- `domain` — fintech, ecommerce, health, saas, iot, gaming, industrial, etc.
+- `projectType` — api, webapp, mobile, cli, library, monorepo, scada-hmi, plc-program, industrial-gateway, etc.
 - `teamSize` — solo, small, large
 - `clientTarget` — internal, open-source, enterprise, startup
 
 ### Tech Stack
-- `language` — typescript, csharp, python, go, rust, java, etc.
-- `framework` — nextjs, dotnet, fastapi, spring, etc.
-- `database` — postgresql, mysql, mongodb, etc.
-- `infrastructure` — docker, kubernetes, aws, azure, vercel, etc.
+- `language` — typescript, csharp, python, go, rust, java, ctrl, vbscript, structured-text, ladder, etc.
+- `framework` — nextjs, dotnet, fastapi, spring, wincc-oa, ignition, aveva, tia-portal, codesys, etc.
+- `database` — postgresql, mysql, mongodb, influxdb, timescaledb, etc.
+- `infrastructure` — docker, kubernetes, aws, azure, vercel, on-premise, hybrid-cloud, etc.
 
 ### Module Options
 Each module's options are available as a nested object:
@@ -79,6 +80,7 @@ Each module's options are available as a nested object:
 - `isLargeTeam` — teamSize === "large"
 - `hasDocker` — infrastructure is docker or kubernetes
 - `hasCI` — modules includes "ci-cd"
+- `isIndustrial` — projectType is scada-hmi, plc-program, or industrial-gateway
 
 ### Available Modules Array
 - `modules` — Array of selected module IDs

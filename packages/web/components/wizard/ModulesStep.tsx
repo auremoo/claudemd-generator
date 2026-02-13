@@ -1,9 +1,13 @@
 "use client";
 
 import { useWizardStore } from "@/lib/store";
-import { MODULE_LABELS, MODULE_DESCRIPTIONS } from "@claudemd-gen/core/browser";
+import {
+  MODULE_LABELS,
+  MODULE_DESCRIPTIONS,
+  getRecommendedModules,
+} from "@claudemd-gen/core/browser";
 import type { ModuleId } from "@claudemd-gen/core/browser";
-import { ArrowLeft, ArrowRight, Check } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, Sparkles } from "lucide-react";
 
 const ALL_MODULES: ModuleId[] = [
   "git",
@@ -65,7 +69,7 @@ const CATEGORY_GROUPS: { category: string; modules: ModuleId[] }[] = [
 ];
 
 export function ModulesStep() {
-  const { selectedModules, toggleModule, nextStep, prevStep } =
+  const { selectedModules, configAxes, techStack, toggleModule, nextStep, prevStep } =
     useWizardStore();
 
   const selectAll = () => {
@@ -76,6 +80,17 @@ export function ModulesStep() {
   const selectNone = () => {
     const store = useWizardStore.getState();
     store.setSelectedModules([]);
+  };
+
+  const selectRecommended = () => {
+    const store = useWizardStore.getState();
+    const recommended = getRecommendedModules({
+      projectType: configAxes.projectType,
+      database: techStack.database,
+      infrastructure: techStack.infrastructure,
+      clientTarget: configAxes.clientTarget,
+    });
+    store.setSelectedModules(recommended);
   };
 
   return (
@@ -94,17 +109,25 @@ export function ModulesStep() {
         <div className="flex gap-2">
           <button
             type="button"
+            onClick={selectRecommended}
+            className="inline-flex items-center gap-1 rounded-md border border-[var(--color-primary)] px-3 py-1.5 text-xs font-medium text-[var(--color-primary)] transition-colors hover:bg-[var(--color-primary-light)]"
+          >
+            <Sparkles className="h-3 w-3" />
+            Recommended
+          </button>
+          <button
+            type="button"
             onClick={selectAll}
             className="rounded-md border border-[var(--color-border)] px-3 py-1.5 text-xs font-medium transition-colors hover:bg-[var(--color-bg-secondary)]"
           >
-            Select All
+            All
           </button>
           <button
             type="button"
             onClick={selectNone}
             className="rounded-md border border-[var(--color-border)] px-3 py-1.5 text-xs font-medium transition-colors hover:bg-[var(--color-bg-secondary)]"
           >
-            Clear All
+            None
           </button>
         </div>
       </div>

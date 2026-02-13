@@ -2,18 +2,9 @@ import * as p from "@clack/prompts";
 import {
   LANGUAGE_FRAMEWORKS,
   INDUSTRIAL_LANGUAGE_FRAMEWORKS,
+  isIndustrialProject,
 } from "@claudemd-gen/core";
 import type { GenerationConfig, ProjectType } from "@claudemd-gen/core";
-
-const INDUSTRIAL_PROJECT_TYPES: ProjectType[] = [
-  "scada-hmi",
-  "plc-program",
-  "industrial-gateway",
-];
-
-function isIndustrialProject(projectType?: ProjectType): boolean {
-  return !!projectType && INDUSTRIAL_PROJECT_TYPES.includes(projectType);
-}
 
 const FRAMEWORK_LABELS: Record<string, string> = {
   nextjs: "Next.js",

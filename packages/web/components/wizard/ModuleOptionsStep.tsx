@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useWizardStore } from "@/lib/store";
-import { MODULE_LABELS } from "@claudemd-gen/core/browser";
+import { MODULE_LABELS, isIndustrialProject } from "@claudemd-gen/core/browser";
 import type { ModuleId } from "@claudemd-gen/core/browser";
 import { ArrowLeft, ArrowRight, ChevronDown, ChevronRight } from "lucide-react";
 
@@ -541,8 +541,6 @@ const INDUSTRIAL_MODULE_OPTION_DEFS: Partial<Record<ModuleId, OptionDef[]>> = {
   ],
 };
 
-const INDUSTRIAL_PROJECT_TYPES = ["scada-hmi", "plc-program", "industrial-gateway"];
-
 function OptionField({
   def,
   value,
@@ -675,7 +673,7 @@ function ModulePanel({ moduleId, industrial }: { moduleId: ModuleId; industrial:
 export function ModuleOptionsStep() {
   const { selectedModules, configAxes, nextStep, prevStep } = useWizardStore();
 
-  const industrial = INDUSTRIAL_PROJECT_TYPES.includes(configAxes.projectType);
+  const industrial = isIndustrialProject(configAxes.projectType);
   const modulesWithOptions = selectedModules.filter((m) => {
     const defs = industrial
       ? (INDUSTRIAL_MODULE_OPTION_DEFS[m] ?? MODULE_OPTION_DEFS[m])

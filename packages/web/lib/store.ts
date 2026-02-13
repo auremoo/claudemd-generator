@@ -26,6 +26,14 @@ export interface TechStack {
   infrastructure: Infrastructure;
 }
 
+export interface OutputOptions {
+  includeVersion: boolean;
+  includeGeneratedDate: boolean;
+  includeTableOfContents: boolean;
+  updatePolicy: "manual" | "on-change" | "scheduled" | "none";
+  changelogInFile: boolean;
+}
+
 export interface CustomSectionEntry {
   title: string;
   content: string;
@@ -55,6 +63,7 @@ interface WizardState {
   techStack: TechStack;
   selectedModules: ModuleId[];
   moduleOptions: Record<string, Record<string, unknown>>;
+  outputOptions: OutputOptions;
   customSections: CustomSectionEntry[];
   generatedResult: GeneratedResult | null;
   isGenerating: boolean;
@@ -72,6 +81,7 @@ interface WizardState {
     moduleId: string,
     options: Record<string, unknown>
   ) => void;
+  setOutputOptions: (options: Partial<OutputOptions>) => void;
   addCustomSection: (section: CustomSectionEntry) => void;
   removeCustomSection: (index: number) => void;
   generate: () => Promise<void>;
@@ -94,6 +104,13 @@ const initialState = {
   },
   selectedModules: [...DEFAULT_MODULES] as ModuleId[],
   moduleOptions: {} as Record<string, Record<string, unknown>>,
+  outputOptions: {
+    includeVersion: true,
+    includeGeneratedDate: true,
+    includeTableOfContents: false,
+    updatePolicy: "manual" as const,
+    changelogInFile: false,
+  },
   customSections: [] as CustomSectionEntry[],
   generatedResult: null as GeneratedResult | null,
   isGenerating: false,
@@ -146,6 +163,11 @@ export const useWizardStore = create<WizardState>((set, get) => ({
       },
     })),
 
+  setOutputOptions: (options: Partial<OutputOptions>) =>
+    set((state) => ({
+      outputOptions: { ...state.outputOptions, ...options },
+    })),
+
   addCustomSection: (section: CustomSectionEntry) =>
     set((state) => ({
       customSections: [...state.customSections, section],
@@ -172,6 +194,7 @@ export const useWizardStore = create<WizardState>((set, get) => ({
         infrastructure: state.techStack.infrastructure,
         modules: state.selectedModules,
         moduleOptions: state.moduleOptions,
+        outputOptions: state.outputOptions,
         customSections: state.customSections.map((s, i) => ({
           ...s,
           order: i,

@@ -1,19 +1,13 @@
 import * as p from "@clack/prompts";
+import { isIndustrialProject } from "@claudemd-gen/core";
 import type { ModuleId, ModuleOptions, ProjectType } from "@claudemd-gen/core";
-
-const INDUSTRIAL_PROJECT_TYPES: ProjectType[] = [
-  "scada-hmi",
-  "plc-program",
-  "industrial-gateway",
-];
 
 export async function promptModuleOptions(
   modules: ModuleId[],
   projectType?: ProjectType,
 ): Promise<ModuleOptions> {
   const options: ModuleOptions = {};
-  const industrial =
-    !!projectType && INDUSTRIAL_PROJECT_TYPES.includes(projectType);
+  const industrial = isIndustrialProject(projectType);
 
   for (const moduleId of modules) {
     const promptFn = industrial

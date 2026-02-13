@@ -1,4 +1,4 @@
-import type { ModuleId } from "./types.js";
+import type { ModuleId, ProjectType, ClientTarget } from "./types.js";
 
 export const MODULE_LABELS: Record<ModuleId, string> = {
   git: "Git Workflow",
@@ -82,6 +82,69 @@ export const INDUSTRIAL_LANGUAGE_FRAMEWORKS: Record<string, string[]> = {
   php: ["none"],
   ruby: ["none"],
 };
+
+export const INDUSTRIAL_PROJECT_TYPES: ProjectType[] = [
+  "scada-hmi",
+  "plc-program",
+  "industrial-gateway",
+];
+
+export function isIndustrialProject(projectType?: string): boolean {
+  return !!projectType && (INDUSTRIAL_PROJECT_TYPES as string[]).includes(projectType);
+}
+
+/**
+ * Returns recommended modules based on project configuration.
+ * Used by both CLI and Web to pre-select relevant modules.
+ */
+export function getRecommendedModules(config: {
+  projectType?: string;
+  database?: string;
+  infrastructure?: string;
+  clientTarget?: string;
+}): ModuleId[] {
+  const recommended = new Set<ModuleId>(DEFAULT_MODULES);
+
+  if (config.projectType === "api" || config.projectType === "microservices") {
+    recommended.add("api-design");
+    recommended.add("logging");
+    recommended.add("security");
+  }
+  if (config.projectType === "webapp") {
+    recommended.add("accessibility");
+    recommended.add("performance");
+  }
+  if (config.projectType === "library") {
+    recommended.add("documentation");
+  }
+  if (isIndustrialProject(config.projectType)) {
+    recommended.add("industrial");
+    recommended.add("security");
+    recommended.add("logging");
+    recommended.add("documentation");
+    recommended.add("ci-cd");
+  }
+
+  if (config.database && config.database !== "none") {
+    recommended.add("database");
+  }
+  if (config.infrastructure && config.infrastructure !== "none") {
+    recommended.add("ci-cd");
+  }
+
+  if (config.clientTarget === "enterprise") {
+    recommended.add("security");
+    recommended.add("logging");
+    recommended.add("documentation");
+    recommended.add("ci-cd");
+  }
+  if (config.clientTarget === "open-source") {
+    recommended.add("documentation");
+    recommended.add("ci-cd");
+  }
+
+  return [...recommended];
+}
 
 export const LANGUAGE_TEST_FRAMEWORKS: Record<string, string[]> = {
   typescript: ["vitest", "jest"],

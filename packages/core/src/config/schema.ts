@@ -356,6 +356,15 @@ export const GenerationConfigSchema = z.object({
   projectName: z.string().optional(),
   projectDescription: z.string().optional(),
 
+  // Versioning & update policy
+  outputOptions: z.object({
+    includeVersion: z.boolean().default(true),
+    includeGeneratedDate: z.boolean().default(true),
+    includeTableOfContents: z.boolean().default(false),
+    updatePolicy: z.enum(["manual", "on-change", "scheduled", "none"]).default("manual"),
+    changelogInFile: z.boolean().default(false),
+  }).default({}),
+
   // Inheritance
   baseProfileId: z.string().uuid().optional(),
 });

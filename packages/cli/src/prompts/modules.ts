@@ -1,5 +1,9 @@
 import * as p from "@clack/prompts";
-import { MODULE_LABELS, MODULE_DESCRIPTIONS, DEFAULT_MODULES } from "@claudemd-gen/core";
+import {
+  MODULE_LABELS,
+  MODULE_DESCRIPTIONS,
+  getRecommendedModules,
+} from "@claudemd-gen/core";
 import type { GenerationConfig, ModuleId } from "@claudemd-gen/core";
 
 const ALL_MODULES: ModuleId[] = [
@@ -17,49 +21,8 @@ const ALL_MODULES: ModuleId[] = [
   "i18n",
   "error-handling",
   "dependencies",
+  "industrial",
 ];
-
-export function getRecommendedModules(config: Partial<GenerationConfig>): ModuleId[] {
-  const recommended = new Set<ModuleId>(DEFAULT_MODULES);
-
-  // Add based on project type
-  if (config.projectType === "api" || config.projectType === "microservices") {
-    recommended.add("api-design");
-    recommended.add("logging");
-    recommended.add("security");
-  }
-  if (config.projectType === "webapp") {
-    recommended.add("accessibility");
-    recommended.add("performance");
-  }
-  if (config.projectType === "library") {
-    recommended.add("documentation");
-  }
-
-  // Add based on database
-  if (config.database && config.database !== "none") {
-    recommended.add("database");
-  }
-
-  // Add based on infrastructure
-  if (config.infrastructure && config.infrastructure !== "none") {
-    recommended.add("ci-cd");
-  }
-
-  // Add based on client target
-  if (config.clientTarget === "enterprise") {
-    recommended.add("security");
-    recommended.add("logging");
-    recommended.add("documentation");
-    recommended.add("ci-cd");
-  }
-  if (config.clientTarget === "open-source") {
-    recommended.add("documentation");
-    recommended.add("ci-cd");
-  }
-
-  return [...recommended];
-}
 
 export async function promptModules(
   config: Partial<GenerationConfig>,

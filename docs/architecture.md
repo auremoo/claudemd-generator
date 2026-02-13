@@ -17,7 +17,7 @@ claudemd-gen is a pnpm monorepo with 3 packages sharing a common core library. T
 ### Config Module (`src/config/`)
 - **`schema.ts`** — Zod schemas defining all configuration axes, tech stack options, module IDs, per-module options, and the top-level `GenerationConfig`
 - **`types.ts`** — TypeScript types inferred from Zod schemas
-- **`defaults.ts`** — Constants: module labels, descriptions, language-framework mappings
+- **`defaults.ts`** — Constants: module labels, descriptions, language-framework mappings, industrial project helpers (`isIndustrialProject`, `getRecommendedModules`, `INDUSTRIAL_PROJECT_TYPES`)
 
 ### Template Module (`src/templates/`)
 - **`loader.ts`** — Reads `.md` files from disk, parses YAML frontmatter with `gray-matter`, validates against `TemplateFrontmatterSchema`
@@ -28,7 +28,7 @@ claudemd-gen is a pnpm monorepo with 3 packages sharing a common core library. T
 - **`renderer.ts`** — Wraps Handlebars compilation. Builds the template context from `GenerationConfig` including computed flags
 - **`resolver.ts`** — Topological sort of modules based on `requires` dependencies (Kahn's algorithm)
 - **`ordering.ts`** — Sorts rendered sections by `order` field and places custom sections at specified positions
-- **`assembler.ts`** — Main orchestrator: load → resolve → render → filter empty → order → inject custom → assemble markdown
+- **`assembler.ts`** — Main orchestrator: load → resolve → render → filter empty → order → inject custom → assemble markdown. Generates header (with optional version, date, update policy), optional table of contents, and footer (with optional changelog)
 
 ### Generation Flow
 
@@ -101,10 +101,12 @@ Commands: `generate`, `init`, `detect`, `profile`, `export`
 ## Web Package (`@claudemd-gen/web`)
 
 Next.js 15 App Router application:
-- **Zustand** store manages wizard state across 6 steps
+- **Zustand** store manages wizard state across 6 steps (config axes, tech stack, modules, module options, custom sections, review & output options)
 - **API routes** call `@claudemd-gen/core` directly
 - **react-markdown** + rehype-highlight for live preview
+- **Profiles page** — save/load/duplicate/delete configurations via localStorage
 - Tailwind CSS for styling
+- Dynamic adaptation for industrial projects (different languages, frameworks, databases, and infrastructure options)
 
 ## Template System
 
@@ -118,4 +120,12 @@ templates/
 └── base/         # Header, footer, enterprise base templates
 ```
 
-Templates live at the repo root (not inside a package) and are resolved at runtime via `import.meta.dirname` relative path resolution.
+Templates live at the repo root (not inside a package) and are resolved at runtime via `import.meta.url` relative path resolution.
+
+## Browser-Safe Exports
+
+The core package provides a browser-safe entry point at `@claudemd-gen/core/browser` that re-exports types, constants, and pure functions (no Node.js dependencies). This is used by the web package for shared logic like:
+- `MODULE_LABELS`, `MODULE_DESCRIPTIONS`, `DEFAULT_MODULES`
+- `LANGUAGE_FRAMEWORKS`, `INDUSTRIAL_LANGUAGE_FRAMEWORKS`
+- `INDUSTRIAL_PROJECT_TYPES`, `isIndustrialProject()`, `getRecommendedModules()`
+- All Zod-inferred TypeScript types

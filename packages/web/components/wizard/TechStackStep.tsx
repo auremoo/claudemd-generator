@@ -4,6 +4,7 @@ import { useWizardStore, type TechStack } from "@/lib/store";
 import {
   LANGUAGE_FRAMEWORKS,
   INDUSTRIAL_LANGUAGE_FRAMEWORKS,
+  isIndustrialProject,
 } from "@claudemd-gen/core/browser";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 
@@ -149,13 +150,11 @@ const INDUSTRIAL_INFRASTRUCTURE = [
   { value: "none", label: "None" },
 ];
 
-const INDUSTRIAL_PROJECT_TYPES = ["scada-hmi", "plc-program", "industrial-gateway"];
-
 export function TechStackStep() {
   const { configAxes, techStack, setTechStack, nextStep, prevStep } =
     useWizardStore();
 
-  const industrial = INDUSTRIAL_PROJECT_TYPES.includes(configAxes.projectType);
+  const industrial = isIndustrialProject(configAxes.projectType);
   const frameworkMap = industrial
     ? INDUSTRIAL_LANGUAGE_FRAMEWORKS
     : LANGUAGE_FRAMEWORKS;

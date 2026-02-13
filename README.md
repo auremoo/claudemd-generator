@@ -4,12 +4,14 @@ Generate customized **CLAUDE.md** files for your projects. Not a simple static t
 
 ## Features
 
-- **14 Module Templates** — Git, Testing, Documentation, CI/CD, Security, Code Style, API Design, Database, Logging, Performance, Accessibility, i18n, Error Handling, Dependencies
+- **15 Module Templates** — Git, Testing, Documentation, CI/CD, Security, Code Style, API Design, Database, Logging, Performance, Accessibility, i18n, Error Handling, Dependencies, Industrial
+- **Industrial / OT Support** — SCADA-HMI, PLC programs, Industrial Gateways with CTRL, VBScript, WinCC OA, Ignition, AVEVA, InfluxDB, on-premise/hybrid-cloud infrastructure
 - **Smart Assembly** — Modules are assembled with Handlebars conditionals based on your exact configuration
+- **Output Options** — Control version number, generation date, table of contents, update policy, and changelog in the generated file
 - **Tech Stack Presets** — Pre-configured setups for TypeScript+Next.js, .NET+Azure, Python+FastAPI, Go microservices, Rust CLI, Java+Spring
-- **Domain Presets** — Fintech, E-Commerce, Healthcare, SaaS, IoT, Gaming — each with domain-specific compliance and best practices
+- **Domain Presets** — Fintech, E-Commerce, Healthcare, SaaS, IoT, Gaming, Industrial — each with domain-specific compliance and best practices
 - **Auto-Detection** — Scan an existing project to pre-fill configuration from package.json, Dockerfile, .csproj, etc.
-- **Reusable Profiles** — Save configurations to SQLite and reuse across projects
+- **Reusable Profiles** — Save configurations to SQLite (CLI) or localStorage (Web) and reuse across projects
 - **Profile Inheritance** — Base templates (enterprise, startup) with per-project overrides
 - **Multi-Format Export** — Generate CLAUDE.md, AGENTS.md, .cursorrules, .windsurfrules
 - **Plugin System** — Extend with custom templates, Handlebars helpers, detectors, and export formats
@@ -67,11 +69,12 @@ claudemd-gen export CLAUDE.md --format agents-md
 
 ## How It Works
 
-1. **Configure** — Choose your business domain, project type, team size, and target audience
-2. **Select Stack** — Pick your language, framework, database, and infrastructure
-3. **Choose Modules** — Toggle the modules you want (git, testing, security, etc.)
+1. **Configure** — Choose your business domain, project type (including industrial: SCADA-HMI, PLC, gateway), team size, and target audience
+2. **Select Stack** — Pick your language, framework, database, and infrastructure (adapts dynamically for industrial projects)
+3. **Choose Modules** — Toggle the modules you want (git, testing, security, industrial, etc.) with smart recommendations
 4. **Customize Options** — Fine-tune each module (branching strategy, test framework, OWASP level, etc.)
-5. **Generate** — The assembler loads templates, resolves dependencies, renders with Handlebars, and outputs your CLAUDE.md
+5. **Review & Configure Output** — Set version, date, TOC, update policy, and changelog options
+6. **Generate** — The assembler loads templates, resolves dependencies, renders with Handlebars, and outputs your CLAUDE.md
 
 ## Template Architecture
 
@@ -135,9 +138,9 @@ claudemd-generator/
 │   ├── cli/           # claudemd-gen — interactive CLI
 │   └── web/           # @claudemd-gen/web — Next.js web app
 ├── templates/
-│   ├── sections/      # 14 module templates (.md + YAML frontmatter)
+│   ├── sections/      # 15 module templates (.md + YAML frontmatter)
 │   ├── stacks/        # 6 tech stack presets (.yaml)
-│   ├── domains/       # 6 domain presets (.yaml)
+│   ├── domains/       # 7 domain presets (.yaml)
 │   └── base/          # Header, footer, enterprise templates
 ├── docs/              # Documentation
 └── CLAUDE.md          # This project's own CLAUDE.md (meta!)

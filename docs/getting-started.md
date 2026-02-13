@@ -36,12 +36,12 @@ claudemd-gen generate
 
 This launches a step-by-step wizard:
 
-1. **Project Context** — Select your business domain, project type, team size, and target audience
-2. **Tech Stack** — Choose your language, framework, database, and infrastructure
-3. **Modules** — Toggle which sections to include (git, testing, security, etc.)
-4. **Module Options** — Configure each module's specific settings
+1. **Project Context** — Select your business domain, project type (including industrial: SCADA-HMI, PLC, gateway), team size, and target audience
+2. **Tech Stack** — Choose your language, framework, database, and infrastructure. For industrial projects, the options adapt automatically (CTRL, VBScript, WinCC OA, Ignition, InfluxDB, on-premise, etc.)
+3. **Modules** — Toggle which sections to include (git, testing, security, industrial, etc.) with smart recommendations based on your config
+4. **Module Options** — Configure each module's specific settings (industrial projects get adapted options)
 5. **Custom Sections** — Optionally add your own markdown sections
-6. **Output** — The generated CLAUDE.md is written to your project root
+6. **Review & Output** — Configure output options (version, date, TOC, update policy, changelog), review your configuration, and generate
 
 ### Quick Init (Auto-Detection)
 
@@ -74,7 +74,7 @@ pnpm --filter @claudemd-gen/web dev
 # Open http://localhost:3000
 ```
 
-The web interface provides a visual wizard with live markdown preview.
+The web interface provides a visual wizard with live markdown preview, profile management, and download/copy support.
 
 ## Export Formats
 

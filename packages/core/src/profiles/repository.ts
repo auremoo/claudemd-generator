@@ -178,6 +178,13 @@ export class ProfileRepository {
       })),
       projectName: row.projectName ?? undefined,
       projectDescription: row.projectDescription ?? undefined,
+      outputOptions: {
+        includeVersion: true,
+        includeGeneratedDate: true,
+        includeTableOfContents: false,
+        updatePolicy: "manual" as const,
+        changelogInFile: false,
+      },
       baseProfileId: row.baseProfileId ?? undefined,
     };
   }
