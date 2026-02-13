@@ -1,0 +1,69 @@
+id: dotnet-azure
+name: "C# / .NET + Azure"
+description: "Enterprise-grade C#/.NET application deployed on Azure"
+stack:
+  language: csharp
+  framework: dotnet
+  database: sqlserver
+  infrastructure: azure
+recommendedModules: [git, testing, code-style, documentation, ci-cd, security, performance, accessibility, error-handling, logging, dependencies]
+defaultOptions:
+  git:
+    branchingStrategy: gitflow
+    commitConvention: conventional
+    prTemplate: true
+  testing:
+    framework: xunit
+    coverageThreshold: 85
+    e2eFramework: playwright
+    strategy: unit-first
+    integrationTestIsolation: true
+    snapshotTesting: false
+  code-style:
+    linter: roslyn-analyzers
+    formatter: dotnet-format
+    namingConvention: PascalCase
+    architecturePattern: clean-architecture
+    solutionStructure: layered
+  security:
+    owaspLevel: strict
+    secretsManagement: vault
+    authPattern: oauth2
+    dataEncryption: at-rest-and-in-transit
+    inputValidation: fluentvalidation
+  ci-cd:
+    platform: azure-devops
+    deployTarget: azure-app-service
+    environments: [development, staging, uat, production]
+    approvalGates: true
+    artifactRegistry: azure-artifacts
+  performance:
+    caching: distributed
+    pagination: offset
+    bundleOptimization: true
+    lazyLoading: true
+    connectionPooling: true
+  documentation:
+    docStyle: xmldoc
+    adr: true
+    changelog: true
+    apiDocs: true
+    apiDocFormat: swagger
+  logging:
+    framework: serilog
+    format: structured
+    auditTrail: true
+    piiRedaction: true
+    sinkTargets: [console, application-insights, seq]
+  error-handling:
+    strategy: result-pattern
+    errorCodes: business
+    retryPolicy: polly
+    circuitBreaker: true
+    globalExceptionHandler: true
+  dependencies:
+    updatePolicy: dependabot
+    securityAudit: true
+    lockfileStrategy: strict
+    maxAge: 3-months
+    centralPackageManagement: true

@@ -1,0 +1,72 @@
+id: health
+name: "Healthcare / Medical"
+description: "Healthcare domain with HIPAA compliance, PHI protection, and clinical data requirements"
+additionalModules: [security, logging, error-handling, documentation]
+enforcedOptions:
+  security:
+    owaspLevel: strict
+    secretsManagement: vault
+    dataEncryption: at-rest-and-in-transit
+    authPattern: oauth2
+    sessionTimeout: 15-minutes
+    mfaRequired: true
+    roleBasedAccess: true
+  logging:
+    format: structured
+    auditTrail: true
+    piiRedaction: true
+    retentionPolicy: 6-years
+    tamperProof: true
+    accessLogging: true
+  error-handling:
+    errorCodes: business
+    retryPolicy: idempotent
+    circuitBreaker: true
+    gracefulDegradation: true
+    phiLeakPrevention: true
+  documentation:
+    adr: true
+    changelog: true
+    complianceMapping: true
+    dataFlowDiagrams: true
+additionalSections:
+  - title: "Healthcare Compliance"
+    content: |
+      ## Healthcare Compliance
+
+      ### HIPAA Requirements
+      - Implement the minimum necessary standard: only access and expose the minimum PHI required for each operation
+      - Maintain a Business Associate Agreement (BAA) with all third-party services that handle PHI
+      - Conduct and document annual risk assessments for all systems handling PHI
+      - Implement breach notification procedures with 60-day reporting timeline
+      - Ensure all workforce members complete HIPAA training before accessing PHI systems
+
+      ### Protected Health Information (PHI) Handling
+      - Classify all data fields as PHI, PII, or non-sensitive at the schema level
+      - Encrypt all PHI at rest using AES-256 and in transit using TLS 1.2+
+      - Implement field-level encryption for highly sensitive data elements (SSN, diagnoses)
+      - Never include PHI in log messages, error responses, URLs, or query parameters
+      - Apply de-identification per HIPAA Safe Harbor method when data is used for analytics
+      - Implement data masking in non-production environments
+
+      ### Audit Requirements
+      - Log all access to PHI records including: who, what, when, where, and why
+      - Maintain immutable audit logs that cannot be modified or deleted by application users
+      - Record all authentication events, authorization failures, and privilege changes
+      - Support audit log export in standard formats for compliance review
+      - Retain audit logs for a minimum of 6 years per HIPAA requirements
+      - Implement automated alerts for unusual access patterns (e.g., bulk record access)
+
+      ### Consent Management
+      - Track patient consent with versioned consent documents and timestamps
+      - Support granular consent: patients may consent to some uses but not others
+      - Implement consent withdrawal with downstream propagation to all data processors
+      - Maintain a consent audit trail showing all changes and the authenticated user who made them
+      - Enforce consent checks at the data access layer before returning PHI
+      - Support authorized representative consent for minors and incapacitated patients
+
+      ### Clinical Data Standards
+      - Use HL7 FHIR resources as the canonical data model where applicable
+      - Support standard terminologies: ICD-10, SNOMED CT, LOINC, RxNorm
+      - Implement data validation against clinical value sets and reference ranges
+      - Handle date/time with timezone awareness for all clinical events

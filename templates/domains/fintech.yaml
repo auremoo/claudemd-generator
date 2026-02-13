@@ -1,0 +1,65 @@
+id: fintech
+name: "Financial Technology"
+description: "Financial technology domain with strict regulatory compliance and audit requirements"
+additionalModules: [security, logging, error-handling, database]
+enforcedOptions:
+  security:
+    owaspLevel: strict
+    secretsManagement: vault
+    dataEncryption: at-rest-and-in-transit
+    inputValidation: strict
+    tokenExpiration: short-lived
+    mfaRequired: true
+  logging:
+    format: structured
+    auditTrail: true
+    piiRedaction: true
+    retentionPolicy: 7-years
+    tamperProof: true
+    transactionLogging: true
+  error-handling:
+    errorCodes: business
+    retryPolicy: idempotent
+    circuitBreaker: true
+    gracefulDegradation: true
+    transactionRollback: automatic
+  database:
+    migrations: versioned
+    softDeletes: true
+    auditColumns: true
+    encryptedFields: true
+    backupPolicy: continuous
+additionalSections:
+  - title: "Regulatory Compliance"
+    content: |
+      ## Regulatory Compliance
+
+      ### PCI-DSS Requirements
+      - Never store raw credit card numbers; use tokenization via payment processor
+      - All cardholder data must be encrypted at rest using AES-256
+      - Implement access controls and logging for any system handling payment data
+      - Conduct regular vulnerability scans and penetration tests
+
+      ### Financial Data Handling
+      - Use decimal types (not floating point) for all monetary values
+      - Always store and compute currency amounts in the smallest unit (cents, pence)
+      - Include currency code (ISO 4217) with every monetary value
+      - Implement idempotency keys for all financial transactions
+
+      ### Encryption and Key Management
+      - Encrypt all personally identifiable financial data at rest
+      - Use TLS 1.2+ for all data in transit
+      - Rotate encryption keys on a regular schedule (minimum quarterly)
+      - Maintain a key management inventory and access log
+
+      ### Audit and Traceability
+      - Log every state change to financial records with before/after values
+      - Maintain an immutable audit trail for all transactions
+      - Include correlation IDs across all service boundaries
+      - Retain audit logs for a minimum of 7 years per regulatory requirements
+      - Support point-in-time reconstruction of account balances
+
+      ### Reconciliation
+      - Implement daily automated reconciliation between internal ledgers and external systems
+      - Flag and alert on any discrepancies exceeding configurable thresholds
+      - Maintain a reconciliation audit trail with resolution tracking

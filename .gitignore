@@ -1,0 +1,17 @@
+node_modules/
+dist/
+.next/
+.turbo/
+*.tsbuildinfo
+.env
+.env.local
+.env.*.local
+*.db
+*.db-journal
+*.db-wal
+.DS_Store
+Thumbs.db
+.claude/
+coverage/
+.vercel/
+.output/

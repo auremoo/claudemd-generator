@@ -1,0 +1,73 @@
+id: ecommerce
+name: "E-Commerce Platform"
+description: "E-commerce platform with performance, accessibility, and payment handling requirements"
+additionalModules: [security, performance, i18n, accessibility, error-handling]
+enforcedOptions:
+  security:
+    owaspLevel: standard
+    secretsManagement: env-files
+    authPattern: jwt
+    csrfProtection: true
+    rateLimiting: true
+    inputSanitization: strict
+  performance:
+    caching: redis
+    pagination: cursor
+    bundleOptimization: true
+    lazyLoading: true
+    imageOptimization: true
+    cdnStrategy: edge-caching
+  error-handling:
+    errorCodes: business
+    retryPolicy: exponential-backoff
+    circuitBreaker: true
+    cartRecovery: true
+    gracefulDegradation: true
+  i18n:
+    defaultLocale: en-US
+    currencyFormatting: locale-aware
+    dateFormatting: locale-aware
+    rtlSupport: false
+  accessibility:
+    wcagLevel: AA
+    screenReaderTesting: true
+    keyboardNavigation: true
+    colorContrast: enforced
+additionalSections:
+  - title: "Commerce Standards"
+    content: |
+      ## Commerce Standards
+
+      ### Product Data
+      - Use a canonical product schema with SKU, name, description, pricing, and inventory fields
+      - Support product variants (size, color, etc.) as first-class entities
+      - Implement product categorization with hierarchical taxonomy
+      - Store product images with multiple resolutions and alt text for accessibility
+      - Support product search with faceted filtering and relevance ranking
+
+      ### Pricing and Promotions
+      - Store all prices in the smallest currency unit (cents) as integers
+      - Support multiple price types: retail, sale, member, wholesale
+      - Implement promotion engine with stackable and exclusive discount rules
+      - Calculate tax at checkout using jurisdiction-appropriate rates
+      - Display tax-inclusive or tax-exclusive pricing based on locale
+
+      ### Inventory Management
+      - Track inventory at the variant level with real-time stock counts
+      - Implement soft reservations during checkout with configurable timeout
+      - Support backorder and pre-order states with estimated availability dates
+      - Emit inventory events for low-stock alerts and out-of-stock transitions
+      - Prevent overselling with optimistic locking on stock decrements
+
+      ### Payment Handling
+      - Integrate with payment processors via tokenization; never handle raw card data
+      - Support multiple payment methods: card, digital wallet, buy-now-pay-later
+      - Implement idempotency keys for all payment operations
+      - Handle partial refunds and order amendments gracefully
+      - Log all payment state transitions for reconciliation and dispute resolution
+
+      ### Cart and Checkout
+      - Persist cart state server-side with guest and authenticated user support
+      - Validate inventory, pricing, and promotions at each checkout step
+      - Support abandoned cart recovery with configurable reminder triggers
+      - Implement address validation and shipping rate calculation at checkout

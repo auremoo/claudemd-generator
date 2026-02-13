@@ -1,0 +1,72 @@
+id: gaming
+name: "Gaming / Interactive Media"
+description: "Gaming and interactive media with real-time state management, asset pipelines, and performance budgets"
+additionalModules: [performance, logging, error-handling]
+enforcedOptions:
+  performance:
+    caching: in-memory
+    lazyLoading: true
+    bundleOptimization: true
+    assetStreaming: true
+    objectPooling: true
+    memoryManagement: manual-hints
+  logging:
+    format: structured
+    auditTrail: false
+    correlationId: true
+    performanceMetrics: true
+    sessionReplay: true
+    crashReporting: true
+  error-handling:
+    errorCodes: business
+    retryPolicy: immediate
+    circuitBreaker: false
+    gracefulDegradation: true
+    disconnectRecovery: true
+    stateReconciliation: true
+additionalSections:
+  - title: "Game Architecture"
+    content: |
+      ## Game Architecture
+
+      ### State Management
+      - Implement an authoritative server model: the server owns game state and validates all client inputs
+      - Use deterministic simulation where feasible so clients and server can independently verify state
+      - Separate game state into hot (per-frame), warm (per-second), and cold (persistent) tiers
+      - Implement state snapshots with delta compression for efficient network synchronization
+      - Design state transitions as pure functions for testability and replay support
+      - Support state rollback and re-simulation for lag compensation (server reconciliation)
+
+      ### Real-Time Synchronization
+      - Use UDP-based protocols (or WebRTC data channels) for latency-sensitive game state updates
+      - Implement client-side prediction with server reconciliation for responsive player input
+      - Use entity interpolation for rendering remote player positions smoothly
+      - Design the network tick rate and simulation tick rate as independent, configurable values
+      - Implement clock synchronization between client and server using NTP-style handshakes
+      - Support variable network conditions with adaptive quality-of-service (packet prioritization, jitter buffering)
+      - Define bandwidth budgets per entity type and implement priority-based message culling
+
+      ### Asset Pipeline
+      - Implement an asset build pipeline that processes source assets into runtime-optimized formats
+      - Support multiple quality tiers (low, medium, high, ultra) with runtime selection based on hardware
+      - Use content-addressable storage for asset bundles to enable efficient caching and patching
+      - Implement streaming asset loading so that scenes begin rendering before all assets are available
+      - Support hot-reload of assets in development builds for rapid iteration
+      - Define asset dependency graphs to enable minimal incremental builds
+      - Compress textures, meshes, and audio using format-appropriate codecs (e.g., BCn, Draco, Opus)
+
+      ### Frame Budget and Performance
+      - Define a target frame time budget (e.g., 16.67ms for 60fps, 8.33ms for 120fps)
+      - Allocate frame budget across subsystems: simulation, rendering, audio, networking, UI
+      - Implement a profiling overlay that shows per-subsystem timing in development builds
+      - Use object pooling for frequently allocated objects to avoid garbage collection pauses
+      - Implement level-of-detail (LOD) systems for rendering and simulation to scale with entity count
+      - Monitor memory usage by subsystem and enforce per-subsystem memory budgets
+      - Implement automatic quality scaling that adjusts settings to maintain target frame rate
+
+      ### Multiplayer Infrastructure
+      - Implement matchmaking with skill-based rating and latency-aware region selection
+      - Support session management: lobby creation, join-in-progress, spectator mode
+      - Design for horizontal scaling of game server instances with stateless orchestration
+      - Implement anti-cheat measures: server-side validation, input sanitization, anomaly detection
+      - Support replay recording and playback for debugging, moderation, and competitive review

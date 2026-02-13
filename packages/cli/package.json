@@ -1,0 +1,40 @@
+{
+  "name": "claudemd-gen",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Generate customized CLAUDE.md files for your projects",
+  "bin": {
+    "claudemd-gen": "./dist/bin/claudemd-gen.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsup",
+    "dev": "tsup --watch",
+    "start": "node dist/bin/claudemd-gen.js",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "clean": "rimraf dist"
+  },
+  "dependencies": {
+    "@claudemd-gen/core": "workspace:*",
+    "@clack/prompts": "^1.0.0",
+    "commander": "^13.0.0",
+    "picocolors": "^1.1.0"
+  },
+  "devDependencies": {
+    "tsup": "^8.3.0",
+    "vitest": "^3.0.0",
+    "rimraf": "^6.0.0"
+  },
+  "keywords": [
+    "claude",
+    "claude-md",
+    "ai",
+    "coding-assistant",
+    "generator",
+    "template"
+  ],
+  "license": "MIT"
+}

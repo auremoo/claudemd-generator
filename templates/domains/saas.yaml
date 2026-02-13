@@ -1,0 +1,71 @@
+id: saas
+name: "Software as a Service"
+description: "Multi-tenant SaaS platform with tenant isolation, billing, and operational monitoring"
+additionalModules: [security, performance, logging, i18n]
+enforcedOptions:
+  security:
+    owaspLevel: standard
+    secretsManagement: vault
+    authPattern: jwt
+    tenantIsolation: row-level
+    apiKeyManagement: true
+    rateLimiting: per-tenant
+  performance:
+    caching: redis
+    pagination: cursor
+    bundleOptimization: true
+    lazyLoading: true
+    connectionPooling: per-tenant
+    queryOptimization: true
+  logging:
+    format: structured
+    auditTrail: true
+    correlationId: true
+    tenantContext: true
+    metricsCollection: true
+  i18n:
+    defaultLocale: en-US
+    currencyFormatting: locale-aware
+    dateFormatting: locale-aware
+    timezoneHandling: per-tenant
+additionalSections:
+  - title: "Multi-Tenancy"
+    content: |
+      ## Multi-Tenancy
+
+      ### Tenant Isolation
+      - Enforce tenant isolation at the data layer; every query must be scoped to the active tenant
+      - Use row-level security or schema-per-tenant based on scale and compliance requirements
+      - Never allow cross-tenant data access in application code; validate tenant context on every request
+      - Implement tenant-aware middleware that extracts and validates tenant identity early in the request pipeline
+      - Isolate tenant file storage using prefixed object paths or separate containers
+      - Run background jobs with tenant context to prevent data leakage across tenants
+
+      ### Rate Limiting and Fair Use
+      - Implement per-tenant rate limits based on subscription tier
+      - Use token bucket or sliding window algorithms for rate limiting
+      - Return standard HTTP 429 responses with Retry-After headers when limits are exceeded
+      - Track and expose API usage metrics per tenant for billing and capacity planning
+      - Implement request queuing for burst traffic with configurable burst allowances
+      - Alert operations when tenants consistently approach their rate limits
+
+      ### SLA Monitoring
+      - Define SLA targets for availability (e.g., 99.9%), latency (p95, p99), and error rate
+      - Implement synthetic monitoring with health checks that cover critical user paths
+      - Track SLA metrics per tenant and in aggregate using time-series data
+      - Generate automated SLA compliance reports on a monthly cadence
+      - Implement status page integration for real-time incident communication
+      - Define escalation procedures for SLA breaches with tiered response times
+
+      ### Subscription and Billing
+      - Model subscription tiers with feature flags and usage quotas
+      - Implement metered billing with accurate usage tracking and reconciliation
+      - Support subscription lifecycle events: trial, activation, upgrade, downgrade, cancellation
+      - Handle proration for mid-cycle plan changes
+      - Integrate with payment processors and generate invoices per billing cycle
+
+      ### Onboarding and Provisioning
+      - Automate tenant provisioning: database seeding, default configuration, admin user creation
+      - Support self-service signup with email verification and organization setup wizard
+      - Implement tenant-level feature flags for gradual feature rollouts
+      - Provide data import tools for migrating customers from competing platforms

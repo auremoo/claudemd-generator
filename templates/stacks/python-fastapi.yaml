@@ -1,0 +1,69 @@
+id: python-fastapi
+name: "Python + FastAPI"
+description: "Python FastAPI microservice with async support"
+stack:
+  language: python
+  framework: fastapi
+  database: postgresql
+  infrastructure: docker
+recommendedModules: [git, testing, code-style, documentation, ci-cd, security, performance, error-handling, logging, dependencies]
+defaultOptions:
+  git:
+    branchingStrategy: github-flow
+    commitConvention: conventional
+    prTemplate: true
+  testing:
+    framework: pytest
+    coverageThreshold: 85
+    e2eFramework: none
+    strategy: tdd
+    fixtures: factory-boy
+    asyncTesting: pytest-asyncio
+  code-style:
+    linter: ruff
+    formatter: black
+    namingConvention: snake_case
+    architecturePattern: layered
+    typeChecking: mypy
+    importSorting: isort
+  security:
+    owaspLevel: standard
+    secretsManagement: env-files
+    authPattern: jwt
+    inputValidation: pydantic
+    corsPolicy: strict
+  ci-cd:
+    platform: github-actions
+    deployTarget: docker
+    environments: [development, staging, production]
+    containerRegistry: ghcr
+  performance:
+    caching: redis
+    pagination: cursor
+    asyncIO: true
+    connectionPooling: sqlalchemy-async
+    workerManagement: uvicorn
+  documentation:
+    docStyle: google
+    adr: false
+    changelog: true
+    apiDocs: true
+    apiDocFormat: openapi
+  logging:
+    framework: structlog
+    format: structured
+    auditTrail: false
+    correlationId: true
+  error-handling:
+    strategy: exception-handlers
+    errorCodes: http-status
+    retryPolicy: tenacity
+    circuitBreaker: false
+    validationErrors: pydantic-errors
+  dependencies:
+    updatePolicy: dependabot
+    securityAudit: true
+    lockfileStrategy: strict
+    maxAge: 3-months
+    packageManager: uv
+    virtualEnv: true

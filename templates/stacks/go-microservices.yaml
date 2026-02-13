@@ -1,0 +1,72 @@
+id: go-microservices
+name: "Go Microservices"
+description: "Go microservices architecture with Gin and Kubernetes"
+stack:
+  language: go
+  framework: gin
+  database: postgresql
+  infrastructure: kubernetes
+recommendedModules: [git, testing, code-style, documentation, ci-cd, security, performance, error-handling, logging, dependencies]
+defaultOptions:
+  git:
+    branchingStrategy: trunk-based
+    commitConvention: conventional
+    prTemplate: true
+  testing:
+    framework: go-test
+    coverageThreshold: 80
+    e2eFramework: none
+    strategy: table-driven
+    benchmarking: true
+    raceDetection: true
+  code-style:
+    linter: golangci-lint
+    formatter: gofmt
+    namingConvention: snake_case
+    architecturePattern: hexagonal
+    projectLayout: standard-go-layout
+    errorWrapping: fmt-errorf
+  security:
+    owaspLevel: standard
+    secretsManagement: vault
+    authPattern: jwt
+    tlsEnforcement: true
+    inputValidation: go-validator
+  ci-cd:
+    platform: github-actions
+    deployTarget: kubernetes
+    environments: [development, staging, production]
+    containerRegistry: ghcr
+    helmCharts: true
+  performance:
+    caching: redis
+    pagination: cursor
+    connectionPooling: pgxpool
+    goroutineManagement: bounded
+    profilingEndpoints: pprof
+  documentation:
+    docStyle: godoc
+    adr: true
+    changelog: true
+    apiDocs: true
+    apiDocFormat: openapi
+  logging:
+    framework: slog
+    format: structured
+    auditTrail: true
+    correlationId: true
+    levels: [debug, info, warn, error]
+    outputTargets: [stdout, json-file]
+  error-handling:
+    strategy: error-wrapping
+    errorCodes: business
+    retryPolicy: exponential-backoff
+    circuitBreaker: true
+    sentinelErrors: true
+  dependencies:
+    updatePolicy: dependabot
+    securityAudit: true
+    lockfileStrategy: strict
+    maxAge: 3-months
+    goModTidy: true
+    vendoring: false

@@ -1,0 +1,42 @@
+id: rust-cli
+name: "Rust CLI Tool"
+description: "Rust command-line application with minimal dependencies"
+stack:
+  language: rust
+  framework: none
+  database: none
+  infrastructure: none
+recommendedModules: [git, testing, code-style, documentation, error-handling]
+defaultOptions:
+  git:
+    branchingStrategy: github-flow
+    commitConvention: conventional
+    prTemplate: true
+  testing:
+    framework: cargo-test
+    coverageThreshold: 75
+    e2eFramework: none
+    strategy: unit-first
+    integrationTests: tests-directory
+    propertyTesting: false
+    docTests: true
+  code-style:
+    linter: clippy
+    formatter: rustfmt
+    namingConvention: snake_case
+    architecturePattern: modular
+    editionYear: 2024
+    unsafeLinting: deny
+  documentation:
+    docStyle: rustdoc
+    adr: false
+    changelog: true
+    apiDocs: false
+    readmeExample: true
+    manPage: true
+  error-handling:
+    strategy: result-type
+    errorCodes: exit-codes
+    errorLibrary: thiserror
+    panicPolicy: catch-at-boundary
+    userFacingErrors: anyhow

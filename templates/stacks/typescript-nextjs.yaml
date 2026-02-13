@@ -1,0 +1,47 @@
+id: typescript-nextjs
+name: "TypeScript + Next.js"
+description: "Full-stack TypeScript with Next.js App Router"
+stack:
+  language: typescript
+  framework: nextjs
+  database: postgresql
+  infrastructure: vercel
+recommendedModules: [git, testing, code-style, documentation, ci-cd, security, performance, accessibility, error-handling, dependencies]
+defaultOptions:
+  git:
+    branchingStrategy: github-flow
+    commitConvention: conventional
+    prTemplate: true
+  testing:
+    framework: vitest
+    coverageThreshold: 80
+    e2eFramework: playwright
+    strategy: unit-first
+  code-style:
+    linter: eslint
+    formatter: prettier
+    namingConvention: camelCase
+    architecturePattern: feature-based
+  security:
+    owaspLevel: standard
+    secretsManagement: env-files
+    authPattern: jwt
+  ci-cd:
+    platform: github-actions
+    deployTarget: vercel
+    environments: [development, staging, production]
+  performance:
+    caching: in-memory
+    pagination: cursor
+    bundleOptimization: true
+    lazyLoading: true
+  documentation:
+    docStyle: tsdoc
+    adr: false
+    changelog: true
+    apiDocs: false
+  dependencies:
+    updatePolicy: dependabot
+    securityAudit: true
+    lockfileStrategy: strict
+    maxAge: 3-months

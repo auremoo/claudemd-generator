@@ -1,0 +1,75 @@
+id: iot
+name: "Internet of Things"
+description: "IoT platform with device management, telemetry ingestion, and edge computing support"
+additionalModules: [security, logging, performance, error-handling]
+enforcedOptions:
+  security:
+    owaspLevel: strict
+    secretsManagement: vault
+    deviceAuthentication: certificate-based
+    firmwareSigning: true
+    encryptionProtocol: tls-1.3
+    commandAuthorization: role-based
+  logging:
+    format: structured
+    auditTrail: true
+    deviceEventLogging: true
+    correlationId: true
+    telemetryRetention: configurable
+  performance:
+    caching: in-memory
+    pagination: cursor
+    connectionPooling: true
+    messageQueuing: true
+    batchProcessing: true
+    timeSeriesStorage: true
+  error-handling:
+    errorCodes: business
+    retryPolicy: exponential-backoff
+    circuitBreaker: true
+    offlineBuffering: true
+    deadLetterQueue: true
+    gracefulDegradation: true
+additionalSections:
+  - title: "Device Management"
+    content: |
+      ## Device Management
+
+      ### Communication Protocols
+      - Support MQTT as the primary protocol for lightweight device-to-cloud messaging
+      - Implement CoAP support for constrained devices with limited bandwidth and power
+      - Use WebSocket connections for real-time browser-based device dashboards
+      - Define standard message schemas with versioning for forward and backward compatibility
+      - Implement protocol translation at the gateway layer for heterogeneous device fleets
+      - Support QoS levels (at-most-once, at-least-once, exactly-once) based on message criticality
+
+      ### Telemetry Ingestion
+      - Design the ingestion pipeline for high-throughput, low-latency data streams
+      - Implement message validation and schema enforcement at the ingestion boundary
+      - Use time-series databases optimized for write-heavy telemetry workloads
+      - Support configurable sampling rates per device or device group
+      - Implement data aggregation (rollups) for long-term storage efficiency
+      - Apply anomaly detection on incoming telemetry to trigger real-time alerts
+      - Handle out-of-order and duplicate messages with idempotent processing
+
+      ### Firmware Updates (OTA)
+      - Implement over-the-air (OTA) firmware update with cryptographic signature verification
+      - Support staged rollouts: canary, percentage-based, and full fleet deployment
+      - Implement automatic rollback if a firmware version reports elevated error rates
+      - Track firmware version distribution across the fleet in real time
+      - Support delta updates to minimize bandwidth usage on constrained networks
+      - Maintain a firmware version registry with changelog and compatibility metadata
+
+      ### Edge Computing
+      - Support local processing at the edge for latency-sensitive or bandwidth-constrained use cases
+      - Implement edge-to-cloud synchronization with conflict resolution for intermittent connectivity
+      - Define edge deployment artifacts that can be remotely provisioned and updated
+      - Support local decision-making rules that operate independently when cloud connectivity is lost
+      - Implement edge health monitoring with automatic failover and recovery reporting
+
+      ### Device Lifecycle
+      - Model device states: provisioning, active, suspended, decommissioned
+      - Implement device provisioning with unique identity and certificate enrollment
+      - Support device grouping and fleet-level operations (bulk commands, configuration updates)
+      - Track device health metrics: connectivity, battery, signal strength, error rate
+      - Implement automated decommissioning with data retention policies

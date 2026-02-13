@@ -1,0 +1,78 @@
+id: java-spring
+name: "Java + Spring Boot"
+description: "Enterprise Java application with Spring Boot on Kubernetes"
+stack:
+  language: java
+  framework: spring
+  database: postgresql
+  infrastructure: kubernetes
+recommendedModules: [git, testing, code-style, documentation, ci-cd, security, performance, accessibility, error-handling, logging, dependencies]
+defaultOptions:
+  git:
+    branchingStrategy: gitflow
+    commitConvention: conventional
+    prTemplate: true
+  testing:
+    framework: junit
+    coverageThreshold: 85
+    e2eFramework: selenium
+    strategy: unit-first
+    mockFramework: mockito
+    integrationTesting: spring-boot-test
+    contractTesting: spring-cloud-contract
+  code-style:
+    linter: checkstyle
+    formatter: google-java-format
+    namingConvention: camelCase
+    architecturePattern: hexagonal
+    codeAnalysis: sonarqube
+    archUnit: true
+  security:
+    owaspLevel: strict
+    secretsManagement: vault
+    authPattern: oauth2
+    dataEncryption: at-rest-and-in-transit
+    inputValidation: jakarta-validation
+    dependencyScanning: owasp-dependency-check
+  ci-cd:
+    platform: github-actions
+    deployTarget: kubernetes
+    environments: [development, staging, uat, production]
+    approvalGates: true
+    containerRegistry: ghcr
+    helmCharts: true
+    artifactRepository: nexus
+  performance:
+    caching: redis
+    pagination: offset
+    connectionPooling: hikari
+    jvmTuning: true
+    lazyLoading: true
+    queryOptimization: true
+  documentation:
+    docStyle: javadoc
+    adr: true
+    changelog: true
+    apiDocs: true
+    apiDocFormat: springdoc-openapi
+  logging:
+    framework: slf4j-logback
+    format: structured
+    auditTrail: true
+    correlationId: true
+    mdcContext: true
+    levels: [trace, debug, info, warn, error]
+  error-handling:
+    strategy: exception-hierarchy
+    errorCodes: business
+    retryPolicy: spring-retry
+    circuitBreaker: resilience4j
+    globalExceptionHandler: controller-advice
+    problemDetails: rfc-7807
+  dependencies:
+    updatePolicy: dependabot
+    securityAudit: true
+    lockfileStrategy: strict
+    maxAge: 3-months
+    bomManagement: spring-boot-bom
+    mavenEnforcer: true

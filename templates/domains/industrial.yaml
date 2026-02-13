@@ -1,0 +1,708 @@
+id: industrial
+name: "Industrial Computing & OT"
+description: "Industrial computing and Operational Technology domain covering SCADA/HMI systems, PLC/DCS integration, OPC UA and industrial protocols, historian and time-series data, alarm management, MES/MOM integration, edge computing, and IEC 62443 cybersecurity for critical infrastructure"
+additionalModules: [security, logging, performance, error-handling, testing, industrial]
+enforcedOptions:
+  security:
+    owaspLevel: strict
+    secretsManagement: vault
+    authPattern: certificate-based
+    networkSegmentation: purdue-model
+    complianceFramework: iec-62443
+    firmwareSigning: true
+    encryptionProtocol: tls-1.2-minimum
+    whitelistExecution: true
+    usbPortControl: disabled-by-default
+    remoteAccess: jump-server-with-mfa
+  logging:
+    format: structured
+    auditTrail: mandatory
+    correlationId: true
+    retentionPolicy: configurable-per-regulation
+    tamperProof: true
+    processEventLogging: true
+    alarmEventLogging: true
+    accessLogging: true
+    sopTraceability: true
+  performance:
+    caching: in-memory
+    pagination: cursor
+    realTimeProcessing: true
+    scanCycleAwareness: true
+    connectionPooling: true
+    timeSeriesStorage: true
+    dataCompression: deadband-based
+    bufferManagement: store-and-forward
+  error-handling:
+    errorCodes: domain-prefixed
+    retryPolicy: exponential-backoff
+    circuitBreaker: true
+    gracefulDegradation: true
+    failSafeState: defined-per-system
+    watchdogMonitoring: true
+    redundancyFailover: automatic
+    alarmOnFailure: true
+  industrial:
+    protocol: opcua
+    securityStandard: iec-62443
+    historian: enabled
+    alarmManagement: enabled
+    safetyCompliance: iec-61508
+    batchManagement: isa-88
+    mesIntegration: isa-95
+    edgeComputing: enabled
+    redundancy: hot-standby
+  testing:
+    coverageThreshold: 90
+    safetyCriticalCoverage: 100
+    integrationTesting: mandatory
+    protocolSimulation: true
+    failoverTesting: true
+    regressionTesting: automated
+    hardwareInLoopTesting: when-available
+additionalSections:
+  - title: "SCADA & HMI Development"
+    content: |
+      ## SCADA & HMI Development
+
+      ### Siemens WinCC OA
+      - Structure projects under `<project>/` with standard directories: `scripts/`, `panels/`, `dplist/`, `config/`, `colorDB/`, `msg/`, `pictures/`
+      - Write CTRL scripts using the WinCC OA CTRL language; place reusable libraries in `scripts/libs/` and load with `#uses` directive
+      - Define data point types (DPTs) hierarchically: use `_` separators for naming (e.g., `Motor_Status`, `Valve_Control`) and organize by functional area
+      - Use the GEDI (Graphical Editor) for panel development; prefer symbol references over inline graphics for maintainability
+      - Leverage the manager architecture: Data Manager (D), Event Manager (E), Control Manager (CTRL), Database Manager (RDB), API Manager for external integrations
+      - Configure redundancy using the `config.redu` file; define redundant pairs with matching data manager numbers and ensure shared SAN or replicated storage for the database
+      - Use RDB archiving (Oracle, PostgreSQL, or MS SQL) for long-term historian storage; configure smoothing and compression in the RDB configuration panel
+      - Implement event scripts on data points using `dpConnect()` for reactive processing; avoid polling patterns wherever possible
+      - Use `dpSet()` for writing values and `dpGet()` for synchronous reads; prefer `dpConnect()` callbacks for asynchronous data flow
+      - Use the WinCC OA message system for alarm handling: configure alert classes with colors, acknowledgment requirements, and priority levels
+      - Enable the Distributed System when spanning multiple WinCC OA projects; configure distribution managers with proper system IDs
+      - Apply naming conventions: prefix data points with system abbreviation (e.g., `CW_` for cooling water), use English for all tag names, include unit suffixes where applicable
+
+      ### AVEVA System Platform (formerly Wonderware)
+      - Design the Galaxy structure using ArchestrA objects: `$Area`, `$AppEngine`, `$ViewEngine`, `$InTouchViewApp` as the backbone hierarchy
+      - Create reusable templates using ArchestrA Object Templates; derive instances from templates for consistent behavior and easy bulk updates
+      - Use `$UserDefined` objects (UDOs) for custom equipment models; define attributes with proper data types, security classifications, and historization settings
+      - Write automation logic in QuickScript .NET; keep scripts short, idempotent, and avoid blocking calls in cyclic execution scripts
+      - Configure InTouch HMI windows with proper security areas; use WindowViewer for runtime and WindowMaker for development
+      - Deploy using the ArchestrA IDE: check in, validate, deploy to target platforms; always back up the Galaxy database before major deployments
+      - Use the Historian Client for trending; configure retrieval modes (cyclic, delta, full) based on data density requirements
+      - Integrate with third-party systems through the MX Access (programmatic Galaxy attribute access) or direct OPC DA/UA connections
+
+      ### Schneider Electric Citect SCADA
+      - Organize projects with a master/include project hierarchy for multi-site deployments
+      - Write Cicode functions for custom logic; store in `.ci` files organized by functional area (e.g., `alarms.ci`, `trends.ci`, `navigation.ci`)
+      - Configure I/O Devices and map variables using the Variable Tags editor; define engineering units, ranges, and alarm limits at the tag level
+      - Build graphics pages using the Citect Graphics Builder; use Super Genies for reusable faceplate components
+      - Configure trends using the Citect Trend Server; define trend tags with sample periods and compression settings
+      - Use Citect alarm categories with priorities 1-8; configure alarm summary pages with filtering by area, category, and priority
+
+      ### Rockwell FactoryTalk View SE/ME
+      - Design displays using FactoryTalk View Studio; organize screens in a logical navigation tree matching the P&ID structure
+      - Create faceplates as global objects for equipment types (motors, valves, PID loops); link parameters to HMI tags for reuse
+      - Use HMI tag databases for indirection; map HMI tags to PLC tags for portability between controllers
+      - Configure alarm and event servers with proper priority mapping (ISA-18.2 alignment); route alarms to alarm summary displays
+      - Use FactoryTalk Historian SE for data logging; configure collection items with deadband and compression settings
+      - Implement security using FactoryTalk Security with Windows Active Directory integration; define security codes for display access
+
+      ### Ignition by Inductive Automation
+      - Architect solutions using the gateway-centric model: Gateway handles all OPC connections, database connections, and project hosting
+      - Develop Perspective modules (web-based) for modern HMI; use Vision modules only when legacy desktop clients are required
+      - Write scripting in Python (Jython 2.7 on gateway, Python 3 in some newer modules); organize scripts in the Script Library under project or gateway scope
+      - Use the Tag system with UDT (User Defined Type) definitions for equipment templates; nest UDTs for complex hierarchies (e.g., `Motor_UDT` containing `Status`, `Control`, `Alarms`)
+      - Configure OPC UA connections through the gateway; use device connections for direct PLC communication (Logix, Modbus, Siemens)
+      - Use Named Queries for all database interactions; avoid inline SQL in scripts for security and maintainability
+      - Leverage the Transaction Group system for logging PLC data to SQL databases with configurable triggers (timer, value change, handshake)
+      - Deploy using the Ignition gateway backup/restore; use the EAM (Enterprise Administration Module) for multi-gateway management
+      - Use the Alarming system with alarm pipelines for escalation; configure notification profiles (email, SMS, voice) with roster management
+
+      ### COPA-DATA zenon
+      - Use zenon Engineering Studio for project configuration; leverage the multi-project architecture for modular deployment
+      - Implement PLC logic with STRATON (zenon Logic) using IEC 61131-3 languages (ST, LD, FBD, SFC) directly within the zenon environment
+      - Use zenon's Smart Objects and faceplates for standardized equipment representation
+      - Configure the zenon Historian with internal (SQL-based) or external data stores; define archive profiles with compression and aggregation
+      - Leverage built-in ISA-18.2 alarm management with cause-and-effect matrices, alarm grouping, and shelving support
+      - Use zenon's batch control module (ISA-88 compliant) for recipe-driven production
+
+      ### General HMI Best Practices
+      - Follow the ISA-101 (HMI) standard for display design: use a high-performance grayscale color scheme with color reserved for abnormal states
+      - Design a consistent navigation hierarchy: Level 1 (plant overview), Level 2 (area overview), Level 3 (unit detail), Level 4 (diagnostic/faceplate)
+      - Limit each display to 6-8 key process values; avoid information overload with cluttered screens
+      - Use alarm summary displays prominently; include columns for timestamp, tag, description, priority, state, and acknowledgment status
+      - Implement trend displays with configurable time ranges; allow operators to overlay multiple tags and add annotations
+      - Enforce user authentication and role-based access: Operator (view + acknowledge), Supervisor (view + acknowledge + setpoint change), Engineer (full configuration)
+      - Maintain a complete audit trail of operator actions: setpoint changes, alarm acknowledgments, mode changes, manual overrides
+      - Test all HMI screens against actual process scenarios; validate alarm response procedures with operator walkthroughs
+      - Design for the operator's context: show cause-and-effect relationships, not just raw values; embed procedures and response guidance near alarms
+    position: after-modules
+
+  - title: "PLC & Controller Integration"
+    content: |
+      ## PLC & Controller Integration
+
+      ### Siemens TIA Portal & S7 (S7-1200/1500)
+      - Structure projects with a clear device hierarchy: Station > PLC > Program blocks > Technology objects
+      - Organize program blocks by type: Organization Blocks (OBs) for cyclic/event execution, Function Blocks (FBs) for stateful equipment modules, Functions (FCs) for stateless utilities, Data Blocks (DBs) for persistent data
+      - Use OB1 for the main cyclic program; use OB100 (warm restart) and OB82 (diagnostic interrupt) for system event handling
+      - Write complex logic in SCL (Structured Control Language) for arithmetic, data manipulation, and communication; use LAD or FBD for simple Boolean interlocking for operator readability
+      - Design FB/DB pairs for each equipment type: e.g., `FB_Motor` with instance `DB_Motor_P101`; define the interface clearly with Input, Output, InOut, Static, and Temp sections
+      - Use optimized DB access (enabled by default on S7-1500) for performance; use non-optimized only when external access by absolute address is required (e.g., HMI or OPC)
+      - Configure PROFINET IO communication in the Network View; assign device names and IP addresses systematically (e.g., `PLC01-ET200SP-01`)
+      - Use PUT/GET or the S7 communication protocol for inter-PLC data exchange; prefer OPC UA server (built into S7-1500) for cross-platform integration
+      - Enable the web server for diagnostics; use HTTPS and configure user rights to limit access
+      - Implement a standard function block library: `FB_MotorControl`, `FB_ValveControl`, `FB_PIDLoop`, `FB_AlarmHandler` with consistent interfaces
+      - Handle safety using F-blocks (fail-safe) in TIA Portal Safety; use F-FBs and F-DBs on the F-CPU; configure safety-relevant I/O with PROFIsafe
+      - Use version control with TIA Portal Openness API or export/import XML project files; integrate with external VCS for change tracking
+
+      ### Schneider Electric EcoStruxure Control Expert (Unity Pro)
+      - Program Modicon M340/M580 controllers using IEC 61131-3 languages: Structured Text (ST), Ladder Diagram (LD), Function Block Diagram (FBD), Sequential Function Chart (SFC)
+      - Create Derived Function Blocks (DFBs) for reusable equipment logic; define I/O pins, local variables, and internal state
+      - Organize programs into Sections grouped by functional area (e.g., `WaterTreatment`, `AirHandling`); use SR (Subroutine) sections for modular code
+      - Configure communication using the Ethernet module: Modbus TCP for third-party devices, EtherNet/IP for Rockwell interoperability, OPC UA via the M580 embedded server
+      - Use DDT (Derived Data Types) for structured data: define custom types for equipment states, recipe parameters, and alarm structures
+      - Configure the hot standby module for M580 redundancy; ensure deterministic switchover by pre-validating the standby PLC state
+
+      ### Rockwell Studio 5000 / Logix Designer (ControlLogix / CompactLogix)
+      - Organize controller projects with Tasks, Programs, and Routines: use the MainTask for cyclic execution, separate tasks for motion and event-driven processing
+      - Create Add-On Instructions (AOIs) for reusable equipment logic; define Input Parameters, Output Parameters, Local Tags, and InOut Parameters
+      - Use User-Defined Types (UDTs) for structured data: define equipment state structures (e.g., `typ_MotorState` with fields for `Running`, `Faulted`, `Speed`, `Current`)
+      - Use Produced/Consumed tags for ControlLogix-to-ControlLogix communication over EtherNet/IP; configure RPI (Requested Packet Interval) appropriately
+      - Implement Module-Defined and controller-scoped tags; avoid program-scoped tags when data must be shared across programs
+      - Use CIP Motion for integrated motion control; configure axes, coordinate systems, and cam profiles in the Motion Group
+      - Program sequential logic using SFC (Sequential Function Chart) routines for batch operations and startup/shutdown sequences
+      - Monitor with FactoryTalk Linx (formerly RSLinx Enterprise) for OPC connectivity; use FactoryTalk AssetCentre for version control and audit
+
+      ### CODESYS / IEC 61131-3
+      - Develop using all five IEC 61131-3 languages: Structured Text (ST) for complex calculations, Ladder Diagram (LD) for Boolean logic, Function Block Diagram (FBD) for signal flow, Sequential Function Chart (SFC) for state machines, Instruction List (IL, legacy only)
+      - Structure projects with POUs (Program Organization Units): Programs for top-level cyclic execution, Function Blocks for stateful components, Functions for stateless operations
+      - Use the Library Manager to import and maintain reusable libraries; create application-specific libraries for equipment modules
+      - Configure the Task Configuration for cyclic execution: define task priorities, cycle times (typically 10-100ms), and watchdog timeouts
+      - Use the CODESYS runtime on Linux, Windows CE, or embedded targets; configure the communication stack for OPC UA, Modbus, EtherCAT, or CANopen
+      - Implement visualization using CODESYS WebVisu or TargetVisu for local HMI panels
+
+      ### Beckhoff TwinCAT 3
+      - Develop within Visual Studio integration: PLC projects coexist with C++ and .NET projects in the same solution
+      - Use TcCOM (TwinCAT Component Object Model) for modular, object-oriented automation: define modules with cyclic interfaces and interconnect them
+      - Configure EtherCAT I/O in the TwinCAT System Manager: scan for devices, map PDOs (Process Data Objects) to PLC variables, configure distributed clocks
+      - Write PLC code in IEC 61131-3 languages with TwinCAT extensions: object-oriented programming with `FUNCTION_BLOCK EXTENDS`, interfaces (`INTERFACE`), methods, and properties
+      - Use TwinCAT Measurement for high-speed data acquisition and analysis; integrate with MATLAB/Simulink for model-based design
+      - Leverage the TwinCAT HMI (TE2000) for web-based visualization using HTML5/JavaScript with data binding to PLC symbols
+
+      ### General PLC Programming Best Practices
+      - Be aware of the scan cycle: all logic executes sequentially within each scan; understand first-scan behavior, input/output image tables, and scan time impact
+      - Design for deterministic execution: avoid unbounded loops, recursive calls, and dynamic memory allocation in PLC code
+      - Implement watchdog timers on all critical control loops; trigger a safe state if the watchdog expires
+      - Use consistent data type definitions across the project: BOOL for discrete states, INT/DINT for counters and set points, REAL for analog values, TIME for durations
+      - Standardize naming conventions: prefix variables by type (e.g., `b` for BOOL, `n` for INT, `r` for REAL) and scope (e.g., `gv_` for global, `lv_` for local)
+      - Document every Function Block with a header comment: purpose, author, revision history, inputs/outputs description, and safety classification
+      - Implement interlocking logic before actuator outputs: verify permissives, check safety conditions, enforce mutual exclusion (e.g., open/close valves)
+      - Handle communication failures gracefully: set outputs to a defined safe state, raise a diagnostic alarm, and log the failure event
+      - Test using simulation before deployment: use PLC simulators (PLCSIM for Siemens, emulator for CODESYS) and hardware-in-the-loop where available
+      - Use safety PLCs (e.g., Siemens F-CPU, Rockwell GuardLogix, Schneider Safety M580) for SIL-rated applications; separate safety logic from standard logic
+    position: after-modules
+
+  - title: "Industrial Communication Protocols"
+    content: |
+      ## Industrial Communication Protocols
+
+      ### OPC UA (Unified Architecture)
+      - Design the OPC UA information model using object types, variable types, reference types, and data types; organize under application-specific namespaces (namespace index >= 2)
+      - Structure the address space hierarchically: `Objects > Plant > Area > Unit > Equipment > Variables`; use FolderType for grouping and BaseObjectType for equipment instances
+      - Implement security using Security Policies: `Basic256Sha256` minimum, `Aes128_Sha256_RsaOaep` or `Aes256_Sha256_RsaPss` preferred; never deploy with `None` in production
+      - Configure authentication: use X.509 certificates for application authentication and username/password or X.509 for user authentication; manage certificates with a PKI infrastructure
+      - Use the Read/Write service set for synchronous data access; use Subscriptions with MonitoredItems for event-driven data change notifications; configure sampling intervals and queue sizes per item
+      - Implement Method nodes for remote procedure calls on equipment (e.g., `StartMotor()`, `ResetAlarm()`); define input/output arguments with proper data types
+      - Use Historical Access for reading archived data: configure the HA server with aggregate functions (interpolative, average, min, max, time-weighted) and bounding values
+      - Leverage OPC UA Pub/Sub for high-throughput, low-latency multicast scenarios (UDP or MQTT broker); define DataSetWriter and DataSetReader configurations
+      - Use the Browse service for dynamic discovery of the address space; implement BrowseNext for handling continuation points in large address spaces
+      - Reference OPC UA Companion Specifications for domain-specific models: OPC UA for Machinery (40001), OPC UA for Robotics (40010), OPC UA for ISA-95 (95)
+      - Test with tools: UaExpert (Unified Automation) for browsing and monitoring, Wireshark with OPC UA dissector for protocol analysis, opcua-asyncio (Python) for custom client development
+
+      ### Modbus TCP/RTU
+      - Map device registers systematically: Coils (0xxxx, read/write discrete), Discrete Inputs (1xxxx, read-only discrete), Input Registers (3xxxx, read-only 16-bit), Holding Registers (4xxxx, read/write 16-bit)
+      - Use the appropriate function codes: FC01 (Read Coils), FC02 (Read Discrete Inputs), FC03 (Read Holding Registers), FC04 (Read Input Registers), FC05 (Write Single Coil), FC06 (Write Single Register), FC15 (Write Multiple Coils), FC16 (Write Multiple Registers)
+      - Handle data types larger than 16 bits: combine two consecutive registers for 32-bit INT/FLOAT values; document byte order (Big-Endian vs Little-Endian, word swap) per device
+      - Design polling strategies: group registers by update frequency (fast scan 100ms, normal scan 1s, slow scan 10s); minimize the number of requests by reading contiguous register blocks
+      - Implement error handling for Modbus exceptions: 01 (Illegal Function), 02 (Illegal Data Address), 03 (Illegal Data Value), 04 (Server Device Failure); log exceptions with device ID and register context
+      - For Modbus RTU: configure serial parameters (baud rate, parity, stop bits) to match all devices on the bus; observe the 3.5 character silence interval between frames
+      - Use Modbus TCP gateway devices (e.g., Moxa, Anybus) to bridge RTU devices to Ethernet networks; configure gateway routing tables for multi-drop serial buses
+      - Limit Modbus TCP connections per server to avoid resource exhaustion; implement connection timeouts and reconnection logic in the client
+
+      ### PROFINET
+      - Design the PROFINET network using IO Controllers (PLCs), IO Devices (field devices), and IO Supervisors (engineering stations)
+      - Assign device names using the DCP (Discovery and Configuration Protocol) before IP assignment; use a systematic naming convention (e.g., `et200sp-rack01-slot02`)
+      - Import GSD/GSDML files for each IO device into the engineering tool; configure module slot assignments matching the physical hardware
+      - Select the appropriate real-time class: RT (standard, software-based, ~10ms cycle) for most applications; IRT (Isochronous Real-Time, hardware-synchronized, <1ms) for motion control
+      - Configure I/O data exchange cycle times matching the application requirements: 1ms for fast motion, 4-32ms for standard I/O, 128-512ms for slow monitoring
+      - Implement PROFINET diagnostics: monitor channel diagnostics (device faults), module status (plugged/unpulled), and network statistics (jitter, dropped frames)
+      - Use PROFINET MRP (Media Redundancy Protocol) or MRPD for ring topology redundancy with <200ms switchover time
+      - Separate PROFINET traffic on dedicated VLANs; avoid mixing with office IT traffic; use managed switches with QoS for priority handling
+
+      ### EtherNet/IP
+      - Understand the CIP (Common Industrial Protocol) layer: all EtherNet/IP communication is based on CIP objects, services, and connections
+      - Use Implicit Messaging (I/O connections) for cyclic real-time data exchange between scanners (controllers) and adapters (devices); configure RPI (Requested Packet Interval) from 2ms to 750ms
+      - Use Explicit Messaging (connected or unconnected) for configuration, diagnostics, and non-time-critical data; use UCMM (Unconnected Message Manager) for initial connection setup
+      - Configure I/O Assemblies: map input/output assembly instances to device data; document the byte-level mapping for each device type
+      - Use Producer/Consumer model for controller-to-controller communication: define produced tags and consumed tags with matching data types and RPI
+      - Implement Device Level Ring (DLR) for network redundancy in ring topologies; ensure all devices on the ring support DLR
+
+      ### S7comm / S7comm+ (Siemens Proprietary)
+      - Use S7comm for legacy S7-300/400 access: read/write data blocks by DB number and byte offset; specify data type and length in each request
+      - Use S7comm+ (extended protocol) for S7-1200/1500: supports symbolic access, security features, and TLS encryption
+      - Configure access level in the PLC properties: Full Access (read/write via GET/PUT), HMI Access (restricted), or No Access (OPC UA only recommended)
+      - For cross-platform integration, prefer OPC UA over S7comm; the built-in OPC UA server on S7-1500 provides a standardized interface without proprietary protocol dependencies
+      - When S7comm is required (legacy), use libraries such as Snap7 (C/C++), python-snap7 (Python), or node-snap7 (Node.js) for reliable communication
+
+      ### MQTT for Industrial (Sparkplug B)
+      - Implement the Sparkplug B specification (now Eclipse Sparkplug) for standardized MQTT topic namespaces: `spBv1.0/{group_id}/{message_type}/{edge_node_id}/{device_id}`
+      - Use message types: NBIRTH (node birth), NDEATH (node death), DBIRTH (device birth), DDEATH (device death), NDATA (node data), DDATA (device data), NCMD (node command), DCMD (device command)
+      - Configure birth certificates on edge nodes: publish NBIRTH/DBIRTH on connect with the full metric list (name, data type, alias, value); this enables auto-discovery by SCADA hosts
+      - Use LWT (Last Will and Testament) for NDEATH messages so the broker publishes the death certificate automatically on unexpected disconnection
+      - Assign integer aliases to metrics after BIRTH for bandwidth-efficient subsequent NDATA/DDATA payloads; the alias-to-name mapping is established in the BIRTH message
+      - Encode payloads using Google Protocol Buffers (Sparkplug B uses protobuf); ensure all Sparkplug clients use the same protobuf schema version
+      - Configure MQTT QoS 0 for high-frequency telemetry where occasional loss is acceptable; use QoS 1 for alarms, commands, and state changes requiring at-least-once delivery
+      - Implement a primary application (SCADA host) that subscribes to `spBv1.0/#` and tracks the state of all edge nodes and devices; issue REBIRTH commands when state is uncertain
+
+      ### BACnet (Building Automation)
+      - Use BACnet/IP for Ethernet-based building networks; use BACnet MS/TP for RS-485 field bus connections to controllers and sensors
+      - Model building equipment using BACnet objects: Analog Input (AI), Analog Output (AO), Binary Input (BI), Binary Output (BO), Multi-State Value (MSV), Schedule, Calendar, Trend Log, Notification Class
+      - Use COV (Change of Value) subscriptions for event-driven data updates: subscribe to object properties with a COV increment threshold to reduce network traffic
+      - Implement BACnet services: ReadProperty, WriteProperty, ReadPropertyMultiple for data access; SubscribeCOV for event subscriptions; WhoIs/IAm for device discovery
+      - Configure BACnet priorities (1-16) for output objects: priority 1 (Manual Life Safety), priority 5 (Critical Equipment), priority 8 (Manual Operator), priority 16 (Default); respect the priority array for commandable outputs
+
+      ### Protocol Gateway Patterns
+      - Deploy protocol gateways at the boundary between incompatible networks: e.g., Modbus RTU to OPC UA, BACnet to MQTT, PROFINET to EtherNet/IP
+      - Implement store-and-forward buffering in gateways for handling network interruptions: buffer southbound data locally and replay when the northbound connection recovers
+      - Map tag names and data types consistently across protocol boundaries; maintain a cross-reference document linking source tags (PLC addresses) to destination tags (OPC UA nodes, MQTT topics)
+      - Monitor gateway health: connection status, translation throughput, buffer utilization, error counts; raise alarms on gateway failures since they represent single points of failure
+      - Use hardware gateways (Moxa, HMS Anybus, Softing) for high-reliability, maintenance-free deployment; use software gateways (Kepware, Matrikon, custom code) for flexibility and complex transformations
+      - Validate data integrity end-to-end: implement checksums or sequence numbers to detect data corruption or loss across the gateway translation layer
+    position: after-modules
+
+  - title: "Industrial Cybersecurity (IEC 62443)"
+    content: |
+      ## Industrial Cybersecurity (IEC 62443)
+
+      ### Zones and Conduits Architecture
+      - Partition the industrial network into security zones: each zone groups assets with similar security requirements and trust levels
+      - Define conduits as controlled communication paths between zones: each conduit must have documented data flows, allowed protocols, and security controls
+      - Typical zone decomposition: Enterprise Zone (IT), DMZ (data exchange services), Manufacturing Zone (MES, historian), Control Zone (SCADA servers, engineering stations), Field Zone (PLCs, RTUs, field devices), Safety Zone (SIS, safety PLCs)
+      - Document each zone with: zone name, security level target (SL-T), assets contained, communication requirements, responsible owner
+      - Never allow direct communication between the Enterprise Zone and the Control/Field Zones; all data must traverse the DMZ via approved conduit services (e.g., OPC UA gateway, historian replication, file transfer server)
+      - Maintain a zone and conduit diagram as a living document; update it with every network change and review quarterly
+
+      ### Security Levels (SL1-SL4)
+      - **SL 1 (Casual/Unintentional Violation)**: basic authentication, role-based access, audit logging; suitable for low-risk monitoring systems
+      - **SL 2 (Intentional Violation Using Simple Means)**: individual user accounts, encrypted communications (TLS), integrity checking on software, IDS/IPS; suitable for most manufacturing environments
+      - **SL 3 (Intentional Violation Using Sophisticated Means)**: multi-factor authentication, application whitelisting, encrypted storage, continuous security monitoring, penetration testing; suitable for critical infrastructure (power, water, oil & gas)
+      - **SL 4 (Intentional Violation Using State-Sponsored Means)**: all SL3 controls plus advanced threat detection, tamper-evident hardware, formal security verification, dedicated security operations center; suitable for national security-relevant systems
+      - Assess the required SL for each zone based on consequence analysis: consider safety, environmental, financial, and operational impact of a security breach
+      - Perform a gap analysis between the current SL (SL-C) and the target SL (SL-T); create a remediation roadmap with prioritized actions
+
+      ### Network Segmentation (Purdue Model)
+      - **Level 0 (Process)**: field instruments, sensors, actuators; no IP networking, direct wired connections
+      - **Level 1 (Basic Control)**: PLCs, RTUs, safety controllers; isolated network segment with managed switches
+      - **Level 2 (Area Supervisory)**: SCADA servers, HMI stations, engineering workstations; dedicated VLAN, restricted access
+      - **Level 3 (Site Operations)**: historian, MES, application servers; site-level network with firewall separation from Level 2
+      - **Level 3.5 (DMZ)**: data diodes, jump servers, replication services, OPC UA gateways; strictly controlled, no persistent data storage
+      - **Level 4 (Enterprise)**: ERP, email, corporate IT services; standard IT network, no direct access to OT
+      - **Level 5 (Cloud/External)**: cloud services, remote vendors; accessed only through DMZ services
+      - Deploy industrial firewalls (e.g., Palo Alto, Fortinet, Cisco) between each level; configure rules with explicit allow lists, default deny
+      - Use deep packet inspection (DPI) capable of understanding industrial protocols (Modbus, OPC UA, S7comm, EtherNet/IP) for anomaly detection
+
+      ### Patch Management for Industrial Systems
+      - Never apply patches to production OT systems without prior testing in a staging or simulation environment
+      - Maintain a patch qualification process: vendor release > security review > lab testing > staging deployment > maintenance window scheduling > production deployment > validation
+      - Schedule patching during planned downtime windows; coordinate with operations to minimize production impact
+      - Prioritize patches based on: CVSS score, exploitability, exposure (network-accessible vs isolated), and asset criticality
+      - For systems that cannot be patched (legacy PLCs, embedded devices): implement compensating controls such as network isolation, application whitelisting, and enhanced monitoring
+      - Maintain an accurate asset inventory with current firmware/software versions; use this as the baseline for patch applicability assessment
+      - Document all patches applied with: date, system, patch ID, applied by, test results, rollback procedure
+
+      ### Hardening Guidelines
+      - **SCADA Servers**: disable unnecessary services, remove default accounts, enforce password complexity, enable host-based firewall, install application whitelisting (e.g., CyberArk, Carbon Black), disable USB auto-run, configure Windows Group Policy for OT workstations
+      - **Historian Servers**: restrict database access to service accounts only, encrypt historian database at rest, disable remote desktop except through jump server, configure backup encryption
+      - **HMI Stations**: use kiosk mode to restrict operator access to the HMI application only, disable Task Manager and Command Prompt for operator accounts, physically secure USB ports, enable screen lock timeout
+      - **Engineering Workstations**: require multi-factor authentication, log all project changes, restrict software installation rights, enable full-disk encryption, maintain offline backups of PLC projects
+      - **Network Equipment**: change default credentials on all managed switches and routers, disable unused ports, enable port security (MAC filtering), configure SNMP v3 (never v1/v2c), enable syslog forwarding to a central SIEM
+
+      ### Remote Access for OT
+      - Implement a jump server (bastion host) in the DMZ as the single entry point for remote OT access
+      - Require multi-factor authentication (MFA) for all remote sessions; use hardware tokens or authenticator apps, not SMS
+      - Record all remote sessions (screen recording and keystroke logging) for audit and forensic purposes
+      - Enforce time-limited access windows: remote sessions should be approved, time-bounded, and automatically terminated
+      - Use vendor-specific secure remote access solutions (e.g., Claroty SRA, Cyolo, Dispel) designed for OT environments; avoid general-purpose VPNs directly into the control network
+      - Monitor remote sessions in real-time; implement kill-switch capability for security personnel to terminate suspicious sessions immediately
+
+      ### Incident Response for Industrial Systems
+      - Develop an OT-specific incident response plan separate from the IT incident response plan; OT priorities are Safety > Environment > Production > Data
+      - Define incident severity levels with clear escalation paths: Level 1 (monitoring alert, no impact), Level 2 (degraded performance), Level 3 (partial loss of control), Level 4 (safety system activation or loss of view/control)
+      - Maintain pre-built response playbooks for common OT scenarios: ransomware on SCADA server, unauthorized PLC program change, network anomaly in control zone, rogue device detection
+      - Preserve forensic evidence: do not immediately reboot compromised systems; capture memory dumps, network traffic, and logs before remediation
+      - Conduct tabletop exercises quarterly and full incident response drills annually; include both IT and OT personnel, operations managers, and safety officers
+      - Maintain offline backup copies of all PLC programs, SCADA configurations, and network configurations for rapid recovery
+
+      ### NERC CIP (Critical Infrastructure Protection)
+      - Applicable to bulk electric system (BES) operators in North America; defines mandatory reliability standards for cybersecurity
+      - Key standards: CIP-002 (asset identification and categorization), CIP-005 (electronic security perimeter), CIP-007 (system security management), CIP-010 (configuration change management), CIP-011 (information protection)
+      - Classify BES Cyber Systems as High, Medium, or Low impact based on the BES Reliability criteria
+      - Implement Electronic Security Perimeters (ESPs) around all networked BES Cyber Systems; document all Electronic Access Points (EAPs)
+      - Conduct CIP compliance audits per the regional entity schedule; maintain evidence documentation continuously, not just before audits
+
+      ### Asset Inventory and Vulnerability Management
+      - Maintain a comprehensive OT asset inventory: device name, type, manufacturer, model, firmware version, IP address, location, zone, owner, criticality rating
+      - Use passive network scanning tools (e.g., Claroty, Nozomi Networks, Dragos) for OT asset discovery; never use active scanning (Nmap, Nessus) directly against OT devices without explicit authorization and testing
+      - Subscribe to ICS-CERT advisories and vendor security bulletins for all deployed products; triage advisories weekly
+      - Correlate the asset inventory with known vulnerabilities (CVEs); maintain a risk register with vulnerability, asset criticality, exposure, and remediation status
+      - Conduct annual penetration testing of OT networks using qualified ICS security assessors; perform testing during planned shutdowns or on isolated staging environments
+    position: after-modules
+
+  - title: "Historian & Time-Series Data"
+    content: |
+      ## Historian & Time-Series Data
+
+      ### OSIsoft PI / AVEVA PI
+      - Design the Asset Framework (AF) hierarchy to mirror the physical plant structure: Enterprise > Site > Area > Unit > Equipment > Attributes
+      - Name PI tags following a consistent convention: `{SiteCode}.{Area}.{Equipment}.{Measurement}.{Qualifier}` (e.g., `PLT1.CW.P101.FLOW.PV`, `PLT1.CW.P101.SPEED.SP`)
+      - Configure exception deviation (deadband) and compression deviation on each tag to optimize storage: set exception deviation to the instrument noise level (typically 0.5-1% of span), compression deviation to the acceptable interpolation error (typically 1-2% of span)
+      - Use the PI Web API for modern integration: RESTful endpoints at `https://{piwebapi}/piwebapi/` for reading streams, writing values, searching assets, and batch operations
+      - Query archived data using the PI Web API with appropriate retrieval modes: `Recorded` (actual stored events), `Interpolated` (resampled at regular intervals), `Summary` (aggregated over time ranges with functions like Average, Minimum, Maximum, Total, StdDev)
+      - Use PI Vision for web-based dashboarding: create displays with trends, values, gauges, and asset-relative navigation; embed in other web applications via iframe or PI Vision extensibility
+      - Implement PI-to-PI interfaces or PI Integrators for replicating data to secondary PI servers, cloud historians, or enterprise data lakes
+      - Monitor PI Data Archive health: check archive file sizes, point count vs license, stale tags, I/O buffer queue depth, and interface status using PI System Management Tools (SMT)
+      - Use the AF SDK (.NET) or PI Web API for programmatic access; avoid direct ODBC/JDBC access to the PI Archive for performance and compatibility reasons
+
+      ### InfluxDB
+      - Design the measurement schema for industrial data: measurement name = equipment type, tag keys = metadata (site, area, unit, instrument_id), field keys = process values (pv, sp, output, status)
+      - Example line protocol: `motor,site=PLT1,area=CW,unit=P101 speed=1485.2,current=12.5,running=true 1672531200000000000`
+      - Write data using the InfluxDB v2 API or Telegraf agents; use Telegraf with input plugins for OPC UA (`inputs.opcua`), Modbus (`inputs.modbus`), MQTT (`inputs.mqtt_consumer`), and SNMP (`inputs.snmp`)
+      - Query data using Flux language for InfluxDB 2.x: use `from()`, `range()`, `filter()`, `aggregateWindow()`, `pivot()`, and `yield()` functions for time-series analysis
+      - Configure retention policies to manage data lifecycle: raw data (30 days), 1-minute aggregates (1 year), 1-hour aggregates (5 years); use continuous queries or tasks for downsampling
+      - Deploy InfluxDB behind a reverse proxy with TLS termination; enable authentication and create separate tokens for each data source and consumer with minimal required permissions
+      - For high-availability, use InfluxDB Enterprise with data node replication or InfluxDB Cloud; for open-source, implement backup/restore procedures with `influx backup` and `influx restore`
+
+      ### TimescaleDB
+      - Create hypertables for time-series storage: `SELECT create_hypertable('process_data', 'timestamp', chunk_time_interval => INTERVAL '1 day');`
+      - Design the schema with proper indexing: composite index on `(equipment_id, timestamp DESC)` for typical query patterns; add indexes for tag name or area if frequently filtered
+      - Use continuous aggregates for pre-computed rollups: `CREATE MATERIALIZED VIEW hourly_avg WITH (timescaledb.continuous) AS SELECT equipment_id, time_bucket('1 hour', timestamp) AS bucket, avg(value), min(value), max(value) FROM process_data GROUP BY equipment_id, bucket;`
+      - Enable native compression on older chunks: `ALTER TABLE process_data SET (timescaledb.compress, timescaledb.compress_segmentby = 'equipment_id', timescaledb.compress_orderby = 'timestamp DESC');`
+      - Configure data retention policies: `SELECT add_retention_policy('process_data', INTERVAL '90 days');` combined with continuous aggregates that retain summary data longer
+      - Leverage standard SQL and PostgreSQL ecosystem: connect with any PostgreSQL client, use PostGIS for geospatial plant data, integrate with Grafana for dashboarding
+
+      ### WinCC OA Historian (RDB Archiving)
+      - Configure the RDB Manager (RDB) in the WinCC OA Console: set the database connection (Oracle, PostgreSQL, MS SQL), archive group, and smoothing parameters
+      - Define archive groups to separate data by update frequency: fast (1s cycle), normal (10s cycle), slow (60s cycle); assign data points to appropriate groups
+      - Configure smoothing parameters: value deadband (suppress small fluctuations), time deadband (minimum interval between archived samples), and old/new comparison
+      - Enable compression for long-term storage: configure swinging door compression with a compression deviation percentage; this significantly reduces storage for slow-changing signals
+      - Query historical data using the WinCC OA CTRL functions: `dpGetPeriod()` for raw archived values, `dpGetAsynch()` for asynchronous retrieval of large datasets
+      - Set up archive partitioning (table rotation) to manage database growth: configure the RDB manager to create new partitions daily/weekly and drop partitions older than the retention period
+
+      ### General Historian Best Practices
+      - Establish a tag naming convention before deployment and enforce it project-wide; include metadata fields: engineering unit, range (low/high), instrument type, P&ID reference
+      - Configure data compression appropriately: set exception deadband at the sensor noise level and compression deviation at the acceptable analysis error; overly aggressive compression loses process detail, insufficient compression wastes storage
+      - Implement data quality indicators: mark values as Good, Bad, Uncertain, or Substituted; propagate quality through calculations so downstream analytics know when input data is unreliable
+      - Design for backfilling: support out-of-order data insertion for scenarios where edge devices buffer data during network outages and replay when connectivity is restored
+      - Implement downsampling at multiple time resolutions: 1-second raw (short retention), 1-minute average/min/max (medium retention), 1-hour summary (long retention), 1-day summary (permanent)
+      - Monitor historian performance metrics: write throughput (events/second), query response time, storage growth rate, buffer queue depth, connection count
+      - Plan storage capacity: calculate expected events/day based on tag count and scan rates; apply compression ratio estimates (typically 5:1 to 20:1); project storage growth with retention policies
+
+      ### Reporting, Trending, and SPC
+      - Build operator trend displays with configurable time ranges: 1 hour (current shift), 8 hours (full shift), 24 hours (daily), 7 days (weekly); allow free-zoom and pan
+      - Support overlay trending: allow operators to compare multiple process variables on the same time axis with independent Y-axis scaling
+      - Implement Statistical Process Control (SPC) charts: X-bar and R charts for variable data, p-charts for attribute data; calculate control limits from historical data (typically +/- 3 sigma)
+      - Generate batch reports automatically at batch completion: include trend curves, event logs, alarm summary, material consumption, quality results, and operator actions
+      - Create shift reports summarizing: production totals, alarm counts by priority, equipment downtime, safety events, energy consumption
+      - Export data in standard formats (CSV, JSON, Parquet) for integration with data science tools (Python pandas, Jupyter notebooks, Power BI)
+    position: after-modules
+
+  - title: "Safety & Functional Safety (IEC 61508 / IEC 61511)"
+    content: |
+      ## Safety & Functional Safety (IEC 61508 / IEC 61511)
+
+      ### Safety Integrity Levels (SIL 1 - SIL 4)
+      - **SIL 1**: Probability of Failure on Demand (PFDavg) 0.1 to 0.01; requires systematic capability SC 1; suitable for advisory alarms and low-consequence interlocks; semi-formal methods acceptable
+      - **SIL 2**: PFDavg 0.01 to 0.001; requires SC 2; suitable for process shutdown systems (e.g., high-level trip, pressure relief); semi-formal methods with structured testing; commonly targeted in process industry
+      - **SIL 3**: PFDavg 0.001 to 0.0001; requires SC 3; suitable for emergency shutdown systems (ESD) protecting against serious injury or major environmental damage; formal methods recommended; independent verification required
+      - **SIL 4**: PFDavg 0.0001 to 0.00001; requires SC 4; suitable for catastrophic consequence prevention (nuclear, certain chemical processes); formal methods mandatory; rarely required outside nuclear industry
+      - Determine the required SIL using risk assessment methods: Risk Graph (IEC 61511 Annex D), Layer of Protection Analysis (LOPA), or Fault Tree Analysis
+      - Do not over-specify SIL: a higher SIL than necessary increases cost, complexity, and testing burden without commensurate safety benefit
+
+      ### Safety Lifecycle (IEC 61511)
+      - **Phase 1 - Concept**: define the process, identify hazards (HAZOP), determine safety requirements
+      - **Phase 2 - Hazard and Risk Assessment**: HAZOP study, LOPA analysis, SIL determination for each Safety Instrumented Function (SIF)
+      - **Phase 3 - Safety Requirements Specification (SRS)**: document each SIF with: SIL target, process variable, setpoint, action, safe state, reset requirements, bypass conditions, proof test interval, response time
+      - **Phase 4 - Design and Engineering**: select sensors (voting architecture 1oo1, 1oo2, 2oo3), logic solver (safety PLC), final elements; perform SIL verification calculations (PFDavg)
+      - **Phase 5 - Implementation**: program the safety logic, configure I/O, wire and terminate field devices; follow IEC 61131-3 restricted language subset for safety
+      - **Phase 6 - Factory Acceptance Test (FAT)**: test every SIF against the SRS in a controlled environment; document test procedures and results
+      - **Phase 7 - Installation and Commissioning**: site installation, loop checks, pre-startup safety review (PSSR)
+      - **Phase 8 - Validation**: prove that the SIS meets the SRS under process conditions; includes end-to-end testing of each SIF
+      - **Phase 9 - Operation and Maintenance**: operate per procedures, perform proof tests at specified intervals, manage bypasses, track demand rate
+      - **Phase 10 - Modification**: follow Management of Change (MOC) for any SIS modification; re-verify SIL after changes; update documentation
+
+      ### Safety PLC Programming
+      - Use certified safety PLCs: Siemens S7-1500F, Rockwell GuardLogix, Schneider Modicon M580 Safety, HIMA HIMax, Yokogawa ProSafe-RS, Emerson DeltaV SIS
+      - Program safety functions using a restricted subset of IEC 61131-3: prefer Ladder Diagram (LD) and Function Block Diagram (FBD) for readability and verifiability; avoid complex Structured Text in safety logic
+      - Implement voting architectures for critical sensors: 1oo2 (one-out-of-two) for high availability, 2oo3 (two-out-of-three) for high availability with fault tolerance; configure discrepancy alarms for voting mismatches
+      - Define the safe state explicitly for every output: de-energized for fail-safe valves (spring return), energized for fail-in-place (only if justified); document the safe state in the SRS
+      - Implement diagnostics: sensor range checking (out-of-range = fault), wire break detection, valve stroke testing (partial stroke test without process disruption), logic solver self-diagnostics
+      - Configure proof test procedures: document test steps, expected results, pass/fail criteria, and frequency; automate partial proof tests where possible (e.g., partial valve stroke testing)
+      - Maintain separation between safety logic and standard control logic: use separate controllers or separate safety programs within a certified safety PLC; never allow standard logic to override safety logic
+
+      ### Software Development Requirements by SIL
+      - **SIL 1**: coding standards required, functional testing with >90% coverage, use of structured programming, design review
+      - **SIL 2**: all SIL 1 plus: structured testing (boundary value, equivalence partitioning), code review by independent person, traceability from SRS to test cases, version control with access control
+      - **SIL 3**: all SIL 2 plus: formal design specification, formal code inspection, >99% test coverage for safety functions, static analysis tools, independent verification and validation (IV&V), formal proof of critical algorithms where feasible
+      - **SIL 4**: all SIL 3 plus: formal methods (model checking, theorem proving), exhaustive testing or mathematical proof of correctness, independent third-party assessment
+      - Use pre-certified function block libraries (e.g., PLCopen Safety, vendor-certified safety blocks) to reduce the verification burden on application-specific logic
+      - Maintain a complete traceability matrix: Hazard > SIF > SRS Requirement > Design Element > Code Block > Test Case > Test Result
+
+      ### V-Model Development for Safety-Critical Software
+      - **Left side (development)**: Requirements Specification > Architecture Design > Detailed Design > Implementation (coding)
+      - **Right side (verification)**: Unit Testing (verifies Detailed Design) > Integration Testing (verifies Architecture Design) > System Testing (verifies Requirements Specification) > Acceptance Testing (verifies user needs)
+      - Each development phase on the left produces a deliverable that is directly verified by the corresponding test phase on the right
+      - Maintain traceability links across the V: every requirement must have at least one test case; every test case must trace to at least one requirement
+      - Conduct formal reviews at each phase gate before proceeding; document review findings and resolutions
+      - Use independent testers for system testing and acceptance testing (different people from the developers)
+
+      ### Change Management for Safety-Instrumented Systems
+      - Apply a formal Management of Change (MOC) process for any SIS modification: hardware changes, software changes, setpoint changes, bypass additions
+      - MOC workflow: change request > impact assessment (including SIL reverification) > approval (safety engineer + operations) > implementation > testing > documentation update > close-out
+      - Classify changes: like-for-like replacement (simplified process), minor modification (standard MOC), major modification (full safety lifecycle re-entry from appropriate phase)
+      - Maintain a change log for every SIF: date, change description, justification, SIL impact assessment, approver, tester, verification result
+      - After any change, re-run all affected test cases and update the SIF documentation, SRS, and traceability matrix
+      - Conduct periodic review (every 3-5 years or after significant process changes) of the entire SIS to confirm that the hazard analysis is still valid and the SIL assignments remain appropriate
+    position: after-modules
+
+  - title: "Alarm Management (ISA-18.2 / IEC 62682)"
+    content: |
+      ## Alarm Management (ISA-18.2 / IEC 62682)
+
+      ### Alarm Philosophy Document
+      - Create and maintain an Alarm Philosophy document as the governing reference for all alarm system decisions; this is required by ISA-18.2 and IEC 62682
+      - Define the purpose of alarms: an alarm is a notification of an abnormal situation requiring operator action within a defined time; if no action is required, it is not an alarm (it is an event, status, or message)
+      - Document alarm design criteria: what justifies an alarm, classification scheme, priority definitions, setpoint guidelines, response time expectations
+      - Specify alarm system performance targets (KPIs): maximum average alarm rate (target: <6 alarms per hour per operator position in steady state, <12 during upsets), chattering alarm threshold (<5% of total alarms), stale alarm limit (<2% of configured alarms)
+      - Define roles and responsibilities: alarm owner (process engineer), alarm implementer (control engineer), alarm approver (operations manager), alarm philosophy custodian
+      - Review and update the alarm philosophy at least annually or after significant process changes; obtain management approval for the philosophy document
+
+      ### Alarm Rationalization
+      - Conduct alarm rationalization (review) for every configured alarm: this is the systematic process of justifying, classifying, and documenting each alarm
+      - For each alarm, document: tag name, alarm description, cause, consequence if not responded to, corrective action (operator response), priority, setpoint, deadband, time to respond, alarm type
+      - Use a priority matrix based on consequence severity and available response time:
+        - **Critical (Priority 1)**: immediate safety/environmental consequence; requires operator action within minutes; red indicator
+        - **High (Priority 2)**: potential safety/environmental consequence or significant production loss; requires action within 15-30 minutes; orange indicator
+        - **Medium (Priority 3)**: moderate production or quality impact; requires action within 30-60 minutes; yellow indicator
+        - **Low (Priority 4)**: minor impact, advisory; requires action within shift; blue indicator
+      - Target priority distribution: Critical <5%, High ~15%, Medium ~30%, Low ~50% of all configured alarms
+      - Store rationalization records in a Master Alarm Database (MADB); use this as the single source of truth for alarm configuration
+      - Review the MADB periodically against actual alarm performance data; re-rationalize alarms that are chronically bad actors
+
+      ### Alarm Shelving, Suppression, and State-Based Alarming
+      - **Shelving**: temporarily removing an alarm from the operator's view for a defined period (e.g., during known maintenance); must auto-unshelve after the time limit expires; log all shelving actions with operator ID, reason, and duration
+      - **Suppression (designed suppression)**: automatically suppressing alarms based on plant state (e.g., suppress low-flow alarm when pump is not running); implement using state-based alarm logic in the control system
+      - **State-based alarming**: adjust alarm setpoints, priorities, or enabled status based on operating mode (startup, normal operation, shutdown, maintenance); define alarm states for each operating mode in the alarm philosophy
+      - Never permanently suppress an alarm without going through the MOC process; treat permanent suppression as an alarm deletion requiring rationalization review
+      - Implement shelving limits: maximum shelf duration (e.g., 24 hours), maximum number of shelved alarms per operator position, automatic notification to supervisor when limits are approached
+
+      ### Standing Alarms and Nuisance Alarm Reduction
+      - A standing alarm is one that remains active for an extended period (typically >24 hours); these desensitize operators and must be actively managed
+      - Generate a daily standing alarm report; assign each standing alarm to an owner with a resolution deadline
+      - Common nuisance alarm causes and remediation:
+        - **Chattering**: alarm toggles on/off rapidly; fix by adjusting deadband (typically 1-2% of span for analog alarms) or adding a time delay (on-delay or off-delay)
+        - **Stale**: alarm is always in the active state; investigate root cause (instrument failure, process change, incorrect setpoint); either fix the condition or re-rationalize the alarm
+        - **Repeating**: same alarm clears and re-annunciates multiple times; increase deadband, add timer, or re-evaluate setpoint
+        - **Fleeting**: alarm activates for a very short duration; add a minimum on-time filter (e.g., 5 seconds) to suppress transient spikes
+        - **Consequential**: alarm that is a direct result of another alarm; suppress using state-based logic when the root cause alarm is active
+      - Track the top 10 bad-actor alarms weekly; assign corrective actions and track resolution progress
+
+      ### Alarm System KPIs and Metrics
+      - **Average alarm rate**: target <6 alarms per operator per hour in steady state (EEMUA 191 recommendation); alarm rate >10/hour indicates overloaded operator
+      - **Peak alarm rate (flood)**: measure the 10-minute peak alarm rate; target <10 alarms in any 10-minute window; alarm floods (>10/10min) require root cause analysis
+      - **Chattering percentage**: percentage of alarms that chatter (>3 transitions in 1 minute); target <1% of total alarm count
+      - **Stale alarm percentage**: percentage of alarms active for >24 hours; target <2% of configured alarms
+      - **Priority distribution**: compare actual distribution against the philosophy target; investigate if Critical alarms exceed 5% of total
+      - **Alarm response rate**: percentage of alarms acknowledged within the expected response time; target >95%
+      - Generate monthly alarm performance reports; present to operations management with trend analysis and improvement actions
+      - Benchmark alarm performance against EEMUA 191 / ISA-18.2 targets; use the benchmarking to justify alarm improvement projects
+
+      ### First-Out Alarming for Trip Sequences
+      - Implement first-out (or first-up) alarming for safety trip and emergency shutdown sequences: capture and display the alarm that initiated the trip before the cascade of consequential alarms
+      - Use a dedicated first-out display or annunciator panel: freeze the initiating alarm at the top, then list subsequent alarms in chronological order
+      - Design the logic to latch the first alarm before the trip sequence executes: use a fast scan (e.g., 10ms or event-driven) to ensure the root cause is captured before consequential alarms activate
+      - Include timestamp resolution of at least 1ms to differentiate between near-simultaneous alarms
+      - Require explicit operator acknowledgment and reset of the first-out alarm before the trip sequence can be reset
+      - Log the full trip sequence with timestamps for post-incident analysis and regulatory reporting
+    position: after-modules
+
+  - title: "MES/MOM Integration"
+    content: |
+      ## MES/MOM Integration
+
+      ### ISA-95 Levels and Integration Patterns
+      - **Level 0-2 (Control)**: PLCs, SCADA, DCS; real-time process data; communication via OPC UA, Modbus, PROFINET
+      - **Level 3 (Manufacturing Operations)**: MES/MOM systems; manages production scheduling, quality, maintenance, inventory; typical applications: Siemens Opcenter, AVEVA MES, Rockwell Plex/PharmaSuite, GE Proficy
+      - **Level 4 (Business Planning)**: ERP systems (SAP S/4HANA, Oracle); manages business processes, financials, planning, procurement
+      - Integration between Level 3 and Level 4 typically uses B2MML (Business-to-Manufacturing Markup Language), ISA-95 XML schemas, or REST/SOAP web services
+      - Integration between Level 2 and Level 3 uses OPC UA, database polling/triggers, or message queues (e.g., RabbitMQ, Kafka)
+      - Design integrations around ISA-95 activity models: Production Operations, Maintenance Operations, Quality Operations, Inventory Operations
+      - Follow the ISA-95 information model for exchanging data: Personnel (who), Equipment (where/what), Material (with what), Process Segment (how); map these to your actual data structures
+
+      ### OPC UA Companion Specifications for ISA-95
+      - Use the OPC UA for ISA-95 companion specification (OPC 30070) for standardized MES-to-control integration
+      - Model ISA-95 objects as OPC UA nodes: Equipment classes, Equipment instances, Material definitions, Personnel qualifications
+      - Use Method nodes for MES commands: `StartWorkOrder()`, `CompleteOperation()`, `ReportProductionData()`
+      - Leverage the ISA-95 Job Order model: MES sends job orders to the control level, which reports back job responses with actuals (quantities produced, material consumed, time elapsed)
+      - Implement the ISA-95 equipment hierarchy in the OPC UA address space: Enterprise > Site > Area > Work Center > Work Unit
+
+      ### Batch Management (ISA-88 / S88)
+      - Structure batch processes using the ISA-88 physical model: Enterprise > Site > Area > Process Cell > Unit > Equipment Module > Control Module
+      - Design the procedural model hierarchically: Procedure > Unit Procedure > Operation > Phase; each Phase maps to a specific action on a specific Equipment Module
+      - Implement recipes at multiple levels:
+        - **General Recipe**: product-independent procedure; defines the overall process steps
+        - **Site Recipe**: adapted for a specific plant's equipment
+        - **Master Recipe**: specific product with parameters (ingredient quantities, temperatures, times)
+        - **Control Recipe**: runtime instance created from the Master Recipe for a specific batch execution
+      - Use phase logic interface (PLI) patterns for PLC implementation: Command register (Start, Hold, Restart, Abort, Stop, Reset), State register (Idle, Running, Held, Complete, Aborted, Stopped), Status register (step number, parameter values)
+      - Implement recipe parameter management: store recipe parameters in a database or MES; download parameters to the PLC at the start of each phase; log actual values at phase completion for batch records
+      - Generate Electronic Batch Records (EBR): capture all process data, operator actions, alarms, and deviations for each batch; required for FDA 21 CFR Part 11 compliance in pharmaceutical/food industries
+
+      ### Production Orders and Material Tracking
+      - Receive production orders from ERP (Level 4) and decompose into manufacturing work orders at Level 3
+      - Track production progress: order start, operation start/complete, quantity produced (good/reject/scrap), material consumed, equipment used, personnel assigned
+      - Implement material genealogy (lot tracking): trace raw materials through the production process to finished goods; support forward traceability (where did this raw material go?) and backward traceability (what raw materials went into this product?)
+      - Use barcoding or RFID for material identification; scan at each production step for real-time tracking
+      - Implement Work-in-Progress (WIP) tracking: know the location, state, and quantity of all materials on the production floor at any time
+
+      ### OEE (Overall Equipment Effectiveness)
+      - Calculate OEE as: Availability x Performance x Quality
+        - **Availability** = (Planned Production Time - Downtime) / Planned Production Time
+        - **Performance** = (Ideal Cycle Time x Total Count) / Operating Time
+        - **Quality** = Good Count / Total Count
+      - Collect data automatically from the control system: run/stop signals for availability, cycle counts or production rates for performance, reject counts or quality inspection results for quality
+      - Categorize downtime using a standardized reason code tree: Planned (maintenance, changeover, break) vs Unplanned (equipment failure, material shortage, quality hold); require operators to assign reason codes for every downtime event
+      - Target OEE thresholds: World Class = 85%, Typical = 60%, investigate if <40%
+      - Display real-time OEE dashboards on production floor monitors; generate shift/daily/weekly OEE reports with Pareto analysis of losses
+
+      ### ERP Integration (SAP, Oracle)
+      - Use standard integration interfaces: SAP Plant Connectivity (PCo) for direct OPC UA integration, SAP MII (Manufacturing Integration and Intelligence) for MES middleware, SAP RFC/BAPI for direct ERP calls
+      - Exchange ISA-95 data objects between MES and ERP: production orders (ERP to MES), production confirmations (MES to ERP), material movements (bidirectional), quality results (MES to ERP)
+      - Implement idempotent message handling: ERP/MES messages may be delivered multiple times; design handlers that can process the same message safely without creating duplicates
+      - Handle clock synchronization between MES and ERP: use NTP to synchronize all systems; handle timezone differences explicitly; store all timestamps in UTC internally
+      - Implement error queues and manual reprocessing for failed ERP transactions: log the failed payload, alert an operator, provide a UI for review and retry
+    position: after-modules
+
+  - title: "Edge Computing & Industrial IoT"
+    content: |
+      ## Edge Computing & Industrial IoT
+
+      ### Edge Gateway Platforms
+      - **Siemens Industrial Edge**: deploy containerized apps on Industrial Edge Devices (IED); use the IEM (Industrial Edge Management) portal for fleet management; develop apps using Docker containers with the IE App SDK; data acquisition from S7 PLCs via integrated connectors
+      - **Schneider Electric EcoStruxure Micro Data Center / Edge**: use EcoStruxure Edge computing solutions for local analytics; integrate with EcoStruxure Plant SCADA and Control Expert; deploy models trained in cloud to edge for real-time inference
+      - **AWS IoT Greengrass**: deploy AWS Lambda functions and ML models to edge devices; use Greengrass Core on Linux-based gateways; implement local messaging with the Greengrass MQTT broker; sync with AWS IoT Core when connectivity allows; use Stream Manager for data buffering
+      - **Azure IoT Edge**: deploy containerized modules (Docker) on edge devices; use IoT Edge Hub for local message routing between modules; implement the module twin for configuration management; use Azure IoT Hub for device management; deploy Azure ML models for edge inference
+      - **AVEVA Edge (formerly Wonderware Edge)**: lightweight SCADA for edge deployment; designed for Arm-based industrial PCs; connects to local PLCs and forwards data to AVEVA Insight cloud
+      - Select edge hardware appropriate for the industrial environment: operating temperature (-20C to +60C), vibration resistance (IEC 60068), conformal coating for humidity, DIN-rail mounting, 24VDC power supply
+
+      ### Container Deployment on Industrial Edge
+      - Use Docker containers for edge application deployment: package each application with its dependencies for consistent deployment across heterogeneous edge hardware
+      - Design containers to be stateless where possible: store persistent data in mounted volumes or external databases; this enables rapid redeployment and scaling
+      - Implement health checks in every container: `HEALTHCHECK` directives in Dockerfile or orchestrator-level health probes; automatically restart unhealthy containers
+      - Limit container resource usage: set CPU and memory limits to prevent a single application from starving other edge processes; monitor resource utilization
+      - Use a container registry (private) for managing edge application images: version tags, vulnerability scanning, signed images for integrity verification
+      - Implement over-the-air (OTA) container updates with rollback capability: deploy new versions to a canary group first; monitor for errors before fleet-wide rollout; keep the previous version image available for immediate rollback
+      - For Kubernetes at the edge, use lightweight distributions: K3s, MicroK8s, or Azure IoT Edge (which provides its own module orchestration without Kubernetes)
+
+      ### Data Preprocessing and Filtering at the Edge
+      - Implement data filtering at the edge to reduce cloud bandwidth and storage costs: deadband filtering (only send when value changes beyond threshold), time-based downsampling (send 1-minute averages instead of 1-second raw data), event-based filtering (only send on significant events)
+      - Calculate derived values at the edge: rolling averages, rate-of-change, equipment state detection (running/stopped), basic statistical summaries (min, max, mean, stddev over time windows)
+      - Perform data quality checks at the edge: range validation, rate-of-change limits, frozen value detection, sensor diagnostic flags; tag data with quality codes before forwarding
+      - Implement protocol translation at the edge: read data from PLCs via OPC UA, Modbus, or proprietary protocols; normalize to a common data model; publish via MQTT/Sparkplug B to cloud or central historian
+      - Run local rules and alerting at the edge: equipment anomaly detection, threshold alarms, pattern recognition; these continue to function when cloud connectivity is lost
+
+      ### Store-and-Forward for Intermittent Connectivity
+      - Design every edge application with the assumption that cloud/WAN connectivity is unreliable; implement store-and-forward as a core pattern
+      - Buffer data locally when the upstream connection is unavailable: use a local database (SQLite, InfluxDB), message queue (MQTT with persistent sessions), or flat files with rotation
+      - Size the local buffer for the maximum expected outage duration: calculate based on data rate (events/second) x maximum outage time (hours/days) x average event size (bytes); add 20% headroom
+      - Implement intelligent replay when connectivity is restored: respect rate limits on the upstream system, use sequence numbers or timestamps to avoid duplicates, prioritize alarm and event data over routine telemetry
+      - Monitor buffer utilization: alert when the buffer reaches 80% capacity; implement oldest-data-first eviction if the buffer is full (prefer losing old routine data over losing recent alarm data)
+      - Test store-and-forward thoroughly: simulate network disconnection for extended periods; verify data completeness after reconnection; measure replay throughput
+
+      ### Edge Analytics and ML Inference
+      - Deploy pre-trained machine learning models to edge devices for real-time inference: anomaly detection, predictive maintenance, quality prediction, energy optimization
+      - Use lightweight ML frameworks for edge deployment: TensorFlow Lite, ONNX Runtime, scikit-learn (serialized with joblib/pickle); avoid heavy frameworks that exceed edge hardware resources
+      - Implement feature engineering at the edge: compute statistical features (RMS, FFT, crest factor) from raw sensor data; feed features to the ML model at the appropriate interval
+      - Design for model versioning and updates: track model version on each edge device; deploy updated models via OTA; maintain rollback capability to the previous model version
+      - Log model inputs and predictions locally for later validation: periodically upload inference logs to the cloud for model performance monitoring and retraining
+      - Implement guardrails on model predictions: sanity-check model outputs against physical constraints (e.g., a motor cannot have negative speed); fall back to rule-based logic if model predictions are anomalous
+
+      ### MQTT and Sparkplug B for Edge-to-Cloud
+      - Use MQTT as the primary edge-to-cloud transport protocol: lightweight, bidirectional, supports intermittent connectivity via persistent sessions and QoS
+      - Deploy an MQTT broker at the site level (e.g., Mosquitto, HiveMQ, EMQX) for local message routing between edge nodes; bridge to a cloud MQTT broker for upstream delivery
+      - Implement Sparkplug B for standardized industrial MQTT: auto-discovery of edge nodes and devices, consistent metric naming, birth/death certificates for connection state management
+      - Configure MQTT bridge for site-to-cloud: use TLS for encryption, client certificate authentication, topic prefix remapping for multi-site isolation (e.g., `site/{site_id}/spBv1.0/...`)
+      - Handle message ordering: MQTT does not guarantee ordering across different QoS levels; use sequence numbers in payloads for ordering-sensitive applications
+      - Monitor MQTT broker health: connection count, message throughput, subscription count, retained message count, cluster state; alert on broker failures as they affect all edge-to-cloud communication
+    position: after-modules
+
+  - title: "Redundancy & High Availability"
+    content: |
+      ## Redundancy & High Availability
+
+      ### Server Redundancy Patterns
+      - **Hot Standby**: primary and standby servers run simultaneously; standby receives state replication in real-time; automatic failover on primary failure; typical switchover time <10 seconds; preferred for SCADA and historian servers
+      - **Warm Standby**: standby server is running but not processing; state is periodically synchronized (e.g., database replication with slight lag); manual or semi-automatic failover; switchover time 30-120 seconds; suitable for MES and reporting servers
+      - **Cold Standby**: standby hardware is available but not powered on; requires manual intervention to start and configure; switchover time 15-60 minutes; suitable for non-critical development and engineering servers
+      - **Split-Brain Prevention**: implement quorum mechanisms (witness server, shared disk heartbeat, or network-based arbitration) to prevent both servers from assuming the primary role simultaneously during network partition; this is critical—split-brain in SCADA can cause conflicting control commands
+      - Design redundancy at multiple levels: application redundancy (SCADA server pairs), database redundancy (replication or clustering), network redundancy (dual paths), power redundancy (dual PSU + UPS + generator)
+
+      ### WinCC OA Redundancy
+      - Configure redundancy using the WinCC OA redundancy manager (redu): define the primary (host 1) and standby (host 2) in the `config.redu` file
+      - Data Managers (D) operate in active/passive pairs: the active DM processes I/O, the passive DM receives state replication; on failover, the passive DM becomes active and resumes I/O processing
+      - Event Managers (E) operate in parallel: both receive and process events; the redundancy manager ensures consistent event processing across both servers
+      - Configure split mode behavior: define what happens when both servers lose communication with each other; options include continuing on both (risk of divergent state) or one server entering passive mode
+      - Ensure shared storage or real-time replication for the RDB archive: both servers must have access to consistent historical data after failover
+      - Test redundancy failover monthly: initiate a controlled switchover, verify SCADA continuity (no data loss, no alarm loss, no HMI interruption), measure switchover time, document results
+      - Configure the connection to PLCs for redundancy: both SCADA servers connect to the PLCs; only the active server's connections are used for I/O; passive server maintains connections in standby
+
+      ### Network Redundancy
+      - **RSTP (Rapid Spanning Tree Protocol)**: standard Ethernet redundancy for managed switches; convergence time <1 second; suitable for non-real-time network segments (historian, MES, IT/OT DMZ)
+      - **MRP (Media Redundancy Protocol)**: IEC 62439-2; ring topology with managed switches; switchover time <200ms (typical <50ms); widely used for PROFINET networks; supported by most industrial managed switches
+      - **PRP (Parallel Redundancy Protocol)**: IEC 62439-3; dual-attached nodes send frames on two independent networks simultaneously; zero switchover time (bumpless redundancy); requires dual-port network interfaces on all critical devices
+      - **HSR (High-availability Seamless Redundancy)**: IEC 62439-3; similar to PRP but uses a ring topology instead of two parallel networks; zero switchover time; suitable when running dual cabling is impractical
+      - Design the physical network topology: use ring topology for field-level networks (PROFINET, EtherNet/IP), dual-star topology for control-level networks (SCADA servers, historians)
+      - Implement link aggregation (LAGG/LAG) for server uplinks: combine multiple physical links for bandwidth and redundancy; configure LACP (Link Aggregation Control Protocol) on managed switches
+      - Deploy dual firewalls in active/passive or active/active configuration between security zones; synchronize firewall state tables for seamless failover
+
+      ### Database Redundancy for Historian
+      - **Synchronous Replication**: every write is confirmed on both primary and replica before acknowledging; zero data loss (RPO = 0); slightly higher write latency; use for critical historian data
+      - **Asynchronous Replication**: writes are acknowledged on primary and replicated to replica with a slight delay; potential data loss during failover (RPO = seconds to minutes); lower write latency; suitable for high-throughput scenarios
+      - Configure PostgreSQL streaming replication for TimescaleDB historian: set up a primary and one or more standby servers with `wal_level = replica`, `synchronous_commit = on` for synchronous mode
+      - For PI Data Archive: use PI Data Archive buffering on interfaces and PI-to-PI replication for secondary archives; configure PI Buffer Subsystem (PIBufss) on interface nodes to handle primary archive unavailability
+      - For InfluxDB Enterprise: configure data node replication factor >=2; meta node cluster of 3 nodes for quorum; this provides automatic failover and data redundancy
+      - Implement automated database backup: full backup daily, incremental backup hourly; store backups on separate storage; test restoration quarterly
+
+      ### Failover Testing and Documentation
+      - Create a failover test plan for every redundant system: document the expected behavior, acceptable switchover time, data loss tolerance, and operator impact
+      - Test failover scenarios:
+        - Primary server OS crash (pull power cord)
+        - Primary server application crash (kill process)
+        - Network link failure (disconnect cable)
+        - Network switch failure (power off switch)
+        - Database primary failure (stop database service)
+        - Split-brain condition (disconnect inter-server link while keeping both online)
+      - Document test results: actual switchover time, data loss (if any), alarm behavior during failover, operator notification, automatic vs manual recovery steps needed
+      - Conduct failover testing quarterly for critical systems (SCADA, SIS, historian) and annually for non-critical systems
+      - Maintain a redundancy architecture diagram showing: primary/standby roles, heartbeat connections, shared storage, failover sequence, manual intervention points
+
+      ### RTO/RPO Requirements for Industrial Systems
+      - Define Recovery Time Objective (RTO) and Recovery Point Objective (RPO) for each system based on operational impact:
+        - **Safety Instrumented Systems**: RTO = 0 (must never fail; use hardware redundancy); RPO = 0
+        - **SCADA / DCS**: RTO <10 seconds (hot standby); RPO = 0 (no data loss during failover)
+        - **Historian**: RTO <5 minutes (warm standby acceptable); RPO <1 minute (buffered data replayed after recovery)
+        - **MES**: RTO <30 minutes; RPO <5 minutes; manual production tracking procedures as fallback
+        - **Reporting / Analytics**: RTO <4 hours; RPO <1 hour; non-critical during outage
+        - **Engineering Workstations**: RTO <8 hours (cold standby); offline backups of projects sufficient
+      - Size UPS capacity to support the defined RTO: ensure UPS runtime exceeds the time needed for graceful shutdown or generator start (typically 15-30 minutes)
+      - Document disaster recovery procedures: step-by-step instructions for recovering each system from complete failure, including data restoration, reconfiguration, and validation testing
+      - Conduct annual disaster recovery drills: simulate complete site failure and practice recovery procedures; measure actual recovery time against RTO targets; update procedures based on lessons learned
+    position: after-modules
