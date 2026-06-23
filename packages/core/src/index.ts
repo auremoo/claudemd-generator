@@ -1,3 +1,5 @@
+// claudemd-gen — Auteur : Aurélien Moote - Moo - 2026 — Licence MIT
+
 // Config
 export * from "./config/index.js";
 

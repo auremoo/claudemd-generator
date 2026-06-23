@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "type": "module",
   "description": "Generate customized CLAUDE.md files for your projects",
+  "author": "Aurélien Moote - Moo - 2026",
   "bin": {
     "claudemd-gen": "./dist/bin/claudemd-gen.js"
   },

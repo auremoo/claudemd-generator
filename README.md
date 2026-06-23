@@ -1,5 +1,8 @@
 # claudemd-gen
 
+> Créé par Aurélien Moote - Moo - 2026. Logiciel libre (licence MIT) :
+> réutilisable à condition de conserver la mention de l'auteur.
+
 Generate customized **CLAUDE.md** files for your projects. Not a simple static template — an intelligent section assembler that creates context-aware AI coding instructions based on your project's domain, tech stack, and preferences.
 
 ## Features
@@ -158,3 +161,14 @@ pnpm test              # Run tests
 ## License
 
 MIT
+
+## Auteur & licence
+
+**Aurélien Moote - Moo - 2026**
+
+Ce projet est distribué sous licence MIT. Vous êtes libre de l'utiliser,
+le modifier et le redistribuer à condition de conserver la mention de l'auteur.
+
+- Auteur / Author : Aurélien Moote - Moo - 2026
+- Copyright (c) 2026 Aurélien Moote ("Moo")
+- Repository : https://github.com/auremoo/claudemd-generator

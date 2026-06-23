@@ -1,6 +1,7 @@
 {
   "name": "@claudemd-gen/web",
   "version": "0.1.0",
+  "author": "Aurélien Moote - Moo - 2026",
   "private": true,
   "scripts": {
     "dev": "next dev",

@@ -1,3 +1,4 @@
+// claudemd-gen — Auteur : Aurélien Moote - Moo - 2026 — Licence MIT
 import type { Metadata } from "next";
 import Link from "next/link";
 import { FileText, Wand2, User } from "lucide-react";
